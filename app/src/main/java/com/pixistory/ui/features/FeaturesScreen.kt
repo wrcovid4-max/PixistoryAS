@@ -287,7 +287,9 @@ internal fun FoldAppsSection(data: FeatureData, embedded: Boolean = false) {
         Text(stringResource(R.string.fold_source), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
     }
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp, 4.dp, 16.dp, 24.dp),
+        Modifier.fillMaxWidth()
+            .then(if (embedded) Modifier else Modifier.verticalScroll(rememberScrollState()))
+            .padding(16.dp, 4.dp, 16.dp, 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         content = foldItems,
     )
