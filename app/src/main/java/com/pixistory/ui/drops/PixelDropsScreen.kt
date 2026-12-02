@@ -70,7 +70,7 @@ fun PixelDropsScreen(vm: AppViewModel, fold: FoldState, embedded: Boolean = fals
     val selected = shown.firstOrNull { it.id == selectedId } ?: if (fold.isWide) shown.firstOrNull() else null
 
     Column(
-        if (embedded) Modifier.fillMaxWidth().verticalScroll(rememberScrollState()) else Modifier.fillMaxSize()
+        if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize()
     ) {
         if (!embedded) PixiTopBar(title = { Text(stringResource(R.string.tab_drops)) })
         // search + filters
