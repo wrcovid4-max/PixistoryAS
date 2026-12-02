@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,7 +43,7 @@ fun ShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit, onStartShelf: () 
         }
     }
     Column(Modifier.fillMaxSize()) {
-        PixiTopBar(title = { Text("Shelf Settings") }, navigationIcon = { androidx.compose.material3.IconButton(onClick = onClose) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } }, large = false)
+        PixiTopBar(title = { Text("Shelf Settings") }, navigationIcon = { androidx.compose.material3.IconButton(onClick = onClose) { androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } }, large = false)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -63,7 +65,7 @@ fun ShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit, onStartShelf: () 
                 Text("Choose a built-in shelf atmosphere or use your own image.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("midnight" to "Midnight", "ocean" to "Ocean", "forest" to "Forest", "sunset" to "Sunset", "plain" to "Plain").forEach { (key, label) ->
-                        FilterChip(selected = settings.shelfBackground == key, onClick = { vm.updateSettings { it.copy(shelfBackground = key) } }, label = { Text(label) })
+                        FilterChip(selected = settings.shelfBackground == key, onClick = { vm.updateSettings { it.copy(shelfBackground = key, shelfBackgroundUri = "") } }, label = { Text(label) })
                     }
                 }
                 OutlinedButton(onClick = { imagePicker.launch(arrayOf("image/*")) }, modifier = Modifier.fillMaxWidth()) {
