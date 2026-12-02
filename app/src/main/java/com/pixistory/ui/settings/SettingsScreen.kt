@@ -29,7 +29,7 @@ import com.pixistory.util.AppLanguage
 import com.pixistory.util.formatDateTime
 
 @Composable
-fun SettingsScreen(vm: AppViewModel, onOpenShelf: () -> Unit, onOpenAbout: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, onOpenShelfSettings: () -> Unit, onOpenAbout: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val account by vm.account.collectAsStateWithLifecycle()
     val sync by vm.syncState.collectAsStateWithLifecycle()
@@ -89,6 +89,7 @@ fun SettingsScreen(vm: AppViewModel, onOpenShelf: () -> Unit, onOpenAbout: () ->
                         Text(stringResource(R.string.set_shelf_color), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                         Switch(checked = s.shelfMatchColor, onCheckedChange = { on -> vm.updateSettings { it.copy(shelfMatchColor = on) } })
                     }
+                    OutlinedButton(onClick = onOpenShelfSettings, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.shelf_settings)) }
                     Text(stringResource(R.string.set_currency), style = MaterialTheme.typography.labelLarge)
                     CurrencySwitcher(s.currency, { c -> vm.updateSettings { it.copy(currency = c) } })
                 }
@@ -139,7 +140,7 @@ fun SettingsScreen(vm: AppViewModel, onOpenShelf: () -> Unit, onOpenAbout: () ->
                     OutlinedButton(onClick = { restore.launch(arrayOf("application/zip", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.set_restore)) }
                 }
 
-                OutlinedButton(onClick = onOpenShelf, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.shelf_mode)) }
+                OutlinedButton(onClick = onOpenShelfSettings, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.shelf_settings)) }
                 OutlinedButton(onClick = onOpenAbout, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.about_title)) }
                 Spacer(Modifier.height(24.dp))
             }
