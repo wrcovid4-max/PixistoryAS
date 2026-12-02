@@ -134,11 +134,16 @@ fun PixistoryRoot(container: AppContainer, pendingAction: String?, onActionConsu
             }
         }
         if (shelfSettingsOpen) {
-            ShelfSettingsScreen(
-                vm = vm,
-                onClose = { shelfSettingsOpen = false },
-                onStartShelf = { shelfSettingsOpen = false; shelfOpen = true },
-            )
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background,
+            ) {
+                ShelfSettingsScreen(
+                    vm = vm,
+                    onClose = { shelfSettingsOpen = false },
+                    onStartShelf = { shelfSettingsOpen = false; shelfOpen = true },
+                )
+            }
         }
         if (shelfOpen) {
             ShelfScreen(
