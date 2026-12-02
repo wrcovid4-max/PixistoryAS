@@ -3,6 +3,7 @@
 package com.pixistory.ui.features
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,7 +28,7 @@ import com.pixistory.ui.drops.PixelDropsScreen
 fun DiscoverScreen(vm: AppViewModel, fold: FoldState) {
     val data = vm.container.features
     var section by rememberSaveable { mutableIntStateOf(0) }
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         PixiTopBar(title = { Text(stringResource(R.string.tab_discover)) })
         Row(
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp),
@@ -40,7 +41,7 @@ fun DiscoverScreen(vm: AppViewModel, fold: FoldState) {
             PixiChip(selected = section == 4, onClick = { section = 4 }, label = { Text(stringResource(R.string.feat_googlebook)) })
         }
         Spacer(Modifier.height(4.dp))
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth()) {
             when (section) {
                 0 -> PixelDropsScreen(vm, fold, embedded = true)
                 1 -> AvailabilitySection(data, fold)
