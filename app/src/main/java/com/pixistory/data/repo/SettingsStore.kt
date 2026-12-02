@@ -17,6 +17,15 @@ data class AppSettings(
     val patchAlerts: Boolean = false,
     /** Tint the Shelf card with the shown device's colour. */
     val shelfMatchColor: Boolean = true,
+    val shelfBackground: String = "midnight",
+    val shelfBackgroundUri: String = "",
+    val shelfMusicUri: String = "",
+    val shelfFont: String = "sans",
+    val shelfFontSize: Int = 24,
+    val shelfFontColor: String = "#FFFFFFFF",
+    /** "*" means every owned device; otherwise a comma-separated list of visible device IDs. */
+    val shelfVisibleDeviceIds: String = "*",
+    val shelfCycleSeconds: Int = 8,
     val notifDrops: Boolean = false,
     val notifDevices: Boolean = false,
     val notifLeaks: Boolean = false,
@@ -58,6 +67,14 @@ class SettingsStore(context: Context) {
             theme = prefs.getString("theme", d.theme) ?: d.theme,
             patchAlerts = prefs.getBoolean("patchAlerts", d.patchAlerts),
             shelfMatchColor = prefs.getBoolean("shelfMatchColor", true),
+            shelfBackground = prefs.getString("shelfBackground", d.shelfBackground) ?: d.shelfBackground,
+            shelfBackgroundUri = prefs.getString("shelfBackgroundUri", "") ?: "",
+            shelfMusicUri = prefs.getString("shelfMusicUri", "") ?: "",
+            shelfFont = prefs.getString("shelfFont", d.shelfFont) ?: d.shelfFont,
+            shelfFontSize = prefs.getInt("shelfFontSize", d.shelfFontSize),
+            shelfFontColor = prefs.getString("shelfFontColor", d.shelfFontColor) ?: d.shelfFontColor,
+            shelfVisibleDeviceIds = prefs.getString("shelfVisibleDeviceIds", d.shelfVisibleDeviceIds) ?: d.shelfVisibleDeviceIds,
+            shelfCycleSeconds = prefs.getInt("shelfCycleSeconds", d.shelfCycleSeconds),
             notifDrops = prefs.getBoolean("notifDrops", false),
             notifDevices = prefs.getBoolean("notifDevices", false),
             notifLeaks = prefs.getBoolean("notifLeaks", false),
@@ -83,7 +100,15 @@ class SettingsStore(context: Context) {
             .putString("geminiModel", s.geminiModel)
             .putString("theme", s.theme)
             .putBoolean("patchAlerts", s.patchAlerts)
-            .putBoolean("shelfMatchColor", s.shelfMatchColor)
+.putBoolean("shelfMatchColor", s.shelfMatchColor)
+            .putString("shelfBackground", s.shelfBackground)
+            .putString("shelfBackgroundUri", s.shelfBackgroundUri)
+            .putString("shelfMusicUri", s.shelfMusicUri)
+            .putString("shelfFont", s.shelfFont)
+            .putInt("shelfFontSize", s.shelfFontSize)
+            .putString("shelfFontColor", s.shelfFontColor)
+            .putString("shelfVisibleDeviceIds", s.shelfVisibleDeviceIds)
+            .putInt("shelfCycleSeconds", s.shelfCycleSeconds)
             .putBoolean("notifDrops", s.notifDrops)
             .putBoolean("notifDevices", s.notifDevices)
             .putBoolean("notifLeaks", s.notifLeaks)
