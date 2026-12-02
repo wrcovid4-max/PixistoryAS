@@ -69,7 +69,9 @@ fun PixelDropsScreen(vm: AppViewModel, fold: FoldState, embedded: Boolean = fals
     val featureTotal = remember { knowledge.drops.sumOf { it.features.size } }
     val selected = shown.firstOrNull { it.id == selectedId } ?: if (fold.isWide) shown.firstOrNull() else null
 
-    Column(Modifier.fillMaxSize()) {
+    Column(
+        if (embedded) Modifier.fillMaxWidth().verticalScroll(rememberScrollState()) else Modifier.fillMaxSize()
+    ) {
         if (!embedded) PixiTopBar(title = { Text(stringResource(R.string.tab_drops)) })
         // search + filters
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -131,13 +133,22 @@ fun PixelDropsScreen(vm: AppViewModel, fold: FoldState, embedded: Boolean = fals
                 }
             }
         } else {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                LazyColumn(
-                    Modifier.widthIn(max = 760.dp),
-                    contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 32.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(shown, key = { it.id }) { d -> DropCard(d, knowledge, mine, lang, query) }
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                if (embedded) {
+                    Column(
+                        Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(16.dp, 8.dp, 16.dp, 32.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        shown.forEach { d -> DropCard(d, knowledge, mine, lang, query) }
+                    }
+                } else {
+                    LazyColumn(
+                        Modifier.widthIn(max = 760.dp),
+                        contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 32.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(shown, key = { it.id }) { d -> DropCard(d, knowledge, mine, lang, query) }
+                    }
                 }
             }
         }
