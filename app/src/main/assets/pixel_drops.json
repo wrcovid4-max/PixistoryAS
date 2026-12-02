@@ -2480,6 +2480,145 @@
      ]
     }
    ]
+  },
+  {
+   "id": "2026-12",
+   "date": "2026-12-01",
+   "title": {
+    "en": "December 2026 Pixel Drop",
+    "ur": "دسمبر 2026 پکسل ڈراپ"
+   },
+   "tie": {
+    "en": "December Android Drop + Android 17",
+    "ur": "دسمبر اینڈرائیڈ ڈراپ + اینڈرائیڈ 17"
+   },
+   "summary": {
+    "en": "Google's December Android Drop adds seven features across Android and Google services. Pixel availability varies by feature, Android version, region and rollout; this is not a Pixel-exclusive release.",
+    "ur": "گوگل کے دسمبر اینڈرائیڈ ڈراپ میں اینڈرائیڈ اور گوگل سروسز کے لیے سات سہولیات شامل ہیں۔ پکسل پر دستیابی ہر سہولت، اینڈرائیڈ ورژن، خطے اور مرحلہ وار اجرا کے مطابق مختلف ہے؛ یہ صرف پکسل کے لیے مخصوص اپ ڈیٹ نہیں۔"
+   },
+   "features": [
+    {
+     "en": "Tap to Share expands to more Android phones; Pixel 6 and newer already support it, including sharing directly from Google Photos.",
+     "ur": "ٹیپ ٹو شیئر مزید اینڈرائیڈ فونز تک پھیل رہا ہے؛ پکسل 6 اور نئے فونز پہلے ہی اس کی سہولت رکھتے ہیں، بشمول گوگل فوٹوز سے براہ راست شیئرنگ۔"
+    },
+    {
+     "en": "Gemini in Android Auto can check Gmail, summarize long emails, star important messages and reschedule calendar events by voice (Android 11+, supported countries).",
+     "ur": "اینڈرائیڈ آٹو میں جیمنائی جی میل دیکھ سکتا ہے، طویل ای میلز کا خلاصہ بنا سکتا ہے، اہم پیغامات کو اسٹار کر سکتا ہے اور آواز سے کیلنڈر ایونٹس کا وقت بدل سکتا ہے (اینڈرائیڈ 11+، معاون ممالک)۔"
+    },
+    {
+     "en": "Ask Family Link adds a conversational assistant for parents; its initial rollout is US-only in English.",
+     "ur": "Ask Family Link والدین کے لیے گفتگو پر مبنی معاون شامل کرتا ہے؛ اس کا ابتدائی اجرا صرف امریکہ میں انگریزی زبان میں ہے۔"
+    },
+    {
+     "en": "Family Hub brings family locations, shared subscriptions and Google One storage into Android Settings; global rollout.",
+     "ur": "Family Hub خاندان کے افراد کے مقامات، مشترکہ سبسکرپشنز اور گوگل ون اسٹوریج کو اینڈرائیڈ سیٹنگز میں لاتا ہے؛ عالمی اجرا۔"
+    },
+    {
+     "en": "Google Photos Video Maker creates beat-synced videos from selected clips, templates and soundtracks; available globally.",
+     "ur": "گوگل فوٹوز ویڈیو میکر منتخب کلپس، ٹیمپلیٹس اور ساؤنڈ ٹریکس سے موسیقی کی تال کے مطابق ویڈیوز بناتا ہے؛ عالمی سطح پر دستیاب۔"
+    },
+    {
+     "en": "Gboard Sign-to-Text transcribes one- or two-handed American Sign Language and fingerspelling on select Pixel, Motorola and Samsung phones with Gemini Intelligence and Android 17.",
+     "ur": "جی بورڈ سائن ٹو ٹیکسٹ منتخب پکسل، موٹرولا اور سام سنگ فونز پر جیمنائی انٹیلی جنس اور اینڈرائیڈ 17 کے ساتھ امریکی اشاروں کی زبان اور انگلیوں سے ہجے کو متن میں بدلتا ہے۔"
+    },
+    {
+     "en": "Hundreds of redesigned 3D emoji arrive on select phones running Android 17; the full Pixel model list has not been specified.",
+     "ur": "اینڈرائیڈ 17 والے منتخب فونز پر سینکڑوں نئے تھری ڈی ایموجیز آ رہے ہیں؛ پکسل ماڈلز کی مکمل فہرست ابھی واضح نہیں۔"
+    }
+   ],
+   "devices": [
+    "pixel_6",
+    "pixel_6_pro",
+    "pixel_6a",
+    "pixel_7",
+    "pixel_7_pro",
+    "pixel_7a",
+    "pixel_fold",
+    "pixel_tablet",
+    "pixel_8",
+    "pixel_8_pro",
+    "pixel_8a",
+    "pixel_9",
+    "pixel_9_pro",
+    "pixel_9_pro_xl",
+    "pixel_9_pro_fold",
+    "pixel_9a",
+    "pixel_10",
+    "pixel_10_pro",
+    "pixel_10_pro_xl",
+    "pixel_10_pro_fold",
+    "pixel_10a",
+    "pixel_11",
+    "pixel_11_pro",
+    "pixel_11_pro_xl",
+    "pixel_11_pro_fold"
+   ],
+   "note": {
+    "en": "The main device list identifies current Pixel families covered by the broader Android feature set, not guaranteed eligibility for every item. Tap to Share is documented for Pixel 6 and newer. Sign-to-Text and 3D emoji are limited to select Android 17 models; Google has not published a complete Pixel-by-Pixel list. Ask Family Link initially rolls out in the US in English. Feature availability can vary by country and staged rollout.",
+    "ur": "مرکزی ڈیوائس فہرست ان موجودہ پکسل خاندانوں کو دکھاتی ہے جن پر وسیع اینڈرائیڈ فیچر سیٹ لاگو ہو سکتا ہے، ہر سہولت کی یقینی دستیابی نہیں۔ ٹیپ ٹو شیئر پکسل 6 اور نئے فونز کے لیے درج ہے۔ سائن ٹو ٹیکسٹ اور تھری ڈی ایموجی صرف منتخب اینڈرائیڈ 17 ماڈلز تک محدود ہیں؛ گوگل نے ہر پکسل ماڈل کی مکمل فہرست جاری نہیں کی۔ Ask Family Link کا ابتدائی اجرا امریکہ میں انگریزی زبان میں ہے۔ دستیابی ملک اور مرحلہ وار اجرا کے مطابق بدل سکتی ہے۔"
+   },
+   "details": [
+    {
+     "title": "Tap to Share + Google Photos",
+     "desc": "Tap to share photos, videos and contacts between compatible Android phones. Google Photos can start the transfer from an open image. Google introduced Tap to Share on Pixel 6 and newer; compatible devices and rollout still apply.",
+     "devices": [
+      "pixel_6",
+      "pixel_6_pro",
+      "pixel_6a",
+      "pixel_7",
+      "pixel_7_pro",
+      "pixel_7a",
+      "pixel_fold",
+      "pixel_8",
+      "pixel_8_pro",
+      "pixel_8a",
+      "pixel_9",
+      "pixel_9_pro",
+      "pixel_9_pro_xl",
+      "pixel_9_pro_fold",
+      "pixel_9a",
+      "pixel_10",
+      "pixel_10_pro",
+      "pixel_10_pro_xl",
+      "pixel_10_pro_fold",
+      "pixel_10a",
+      "pixel_11",
+      "pixel_11_pro",
+      "pixel_11_pro_xl",
+      "pixel_11_pro_fold"
+     ]
+    },
+    {
+     "title": "Gemini in Android Auto",
+     "desc": "Check Gmail, summarize long emails, star messages and reschedule calendar events by voice. Requires Android 11 or later and availability of both Android Auto and Gemini in the country. Google has not published a Pixel-only model list.",
+     "devices": []
+    },
+    {
+     "title": "Ask Family Link",
+     "desc": "A conversational helper for parents to review apps, adjust safety features and set digital boundaries. Initial availability: United States, English. No Pixel-specific model list was announced.",
+     "devices": []
+    },
+    {
+     "title": "Family Hub in Android Settings",
+     "desc": "A central place for family locations, shared subscriptions, Google One storage and links to shared Google services. Global rollout; no Pixel-specific model list was announced.",
+     "devices": []
+    },
+    {
+     "title": "Google Photos Video Maker",
+     "desc": "Choose clips, a template and soundtrack; Google Photos assembles a video with cuts synced to the beat. Google says it is available globally.",
+     "devices": []
+    },
+    {
+     "title": "Gboard Sign-to-Text",
+     "desc": "Transcribes one- or two-handed American Sign Language and fingerspelling. Requires a select Pixel model with Gemini Intelligence and Android 17; Google has not published the complete eligible Pixel list.",
+     "devices": []
+    },
+    {
+     "title": "Redesigned 3D emoji",
+     "desc": "Hundreds of emoji gain added depth and character. Available on select phones running Android 17; Google has not published the complete eligible Pixel list.",
+     "devices": []
+    }
+   ]
   }
  ]
 }
