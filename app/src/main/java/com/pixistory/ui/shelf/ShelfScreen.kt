@@ -3,6 +3,9 @@
 package com.pixistory.ui.shelf
 
 import android.content.Context
+import android.media.MediaPlayer
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -20,6 +23,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -49,6 +55,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -75,7 +82,7 @@ private const val FACE_DETAILS = 1
 private const val FACE_SPECS = 2
 private const val FACE_STORY = 3
 private const val FACE_OWNERSHIP = 4
-private const val CYCLE_MS = 7600
+private const val DEFAULT_CYCLE_MS = 8000
 
 /**
  * Shelf mode: a glowing night-stand display. A big clock and a swipeable stack of glass cards, one per
@@ -91,7 +98,43 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
     val scope = rememberCoroutineScope()
     val all by vm.devices.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val devices = remember(all) { all.filter { it.statusEnum == DeviceStatus.OWNED } }
+    val devices = remember(all, settings.shelfVisibleDeviceIds) {
+        val visibleIds = if (settings.shelfVisibleDeviceIds == "*") null
+            else settings.shelfVisibleDeviceIds.split(',').filter { it.isNotBlank() }.toSet()
+        all.filter { it.statusEnum == DeviceStatus.OWNED && (visibleIds == null || it.id in visibleIds) }
+    }
+    val cycleMs = (settings.shelfCycleSeconds.coerceIn(4, 20) * 1000)
+    val shelfFont = when (settings.shelfFont) {
+        "serif" -> FontFamily.Serif
+        "mono" -> FontFamily.Monospace
+        "cursive" -> FontFamily.Cursive
+        else -> FontFamily.SansSerif
+    }
+    val shelfTextColor = remember(settings.shelfFontColor) {
+        runCatching { Color(android.graphics.Color.parseColor(settings.shelfFontColor)) }.getOrDefault(Color.White)
+    }
+    val customBackground = remember(settings.shelfBackgroundUri) {
+        runCatching {
+            settings.shelfBackgroundUri.takeIf { it.isNotBlank() }?.let { uri ->
+                context.contentResolver.openInputStream(Uri.parse(uri))?.use(BitmapFactory::decodeStream)
+            }
+        }.getOrNull()
+    }
+    DisposableEffect(settings.shelfMusicUri) {
+        var player: MediaPlayer? = null
+        if (settings.shelfMusicUri.isNotBlank()) {
+            runCatching {
+                player = MediaPlayer().apply {
+                    setDataSource(context, Uri.parse(settings.shelfMusicUri))
+                    isLooping = true
+                    setOnPreparedListener { it.start() }
+                    setOnErrorListener { mp, _, _ -> mp.release(); true }
+                    prepareAsync()
+                }
+            }
+        }
+        onDispose { runCatching { player?.stop() }; player?.release() }
+    }
     val pager = rememberPagerState(pageCount = { devices.size })
     var playing by remember { mutableStateOf(true) }
     var now by remember { mutableStateOf(LocalDateTime.now()) }
@@ -126,7 +169,7 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
         coroutineScope {
             if (!animationsOff) launch { for (t in listOf(2.4f, -2.0f, 1.3f, -0.7f, 0f)) wobble.animateTo(t, tween(110)) }
             if (!playing) return@coroutineScope
-            launch { progress.animateTo(1f, tween(CYCLE_MS, easing = LinearEasing)) }
+            launch { progress.animateTo(1f, tween(cycleMs, easing = LinearEasing)) }
             delay(1600)
             val d = devices.getOrNull(pager.settledPage)
             if (d != null) {
@@ -138,7 +181,7 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
                 }
                 face = options.random()
             }
-            delay((CYCLE_MS - 1600).toLong())
+            delay((cycleMs - 1600).toLong())
         }
         if (playing && devices.size > 1) pager.animateScrollToPage((pager.settledPage + 1) % devices.size)
     }
@@ -168,11 +211,21 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF060B16), Color(0xFF111F45), Color(0xFF291A50))))
+            .background(when (settings.shelfBackground) {
+                "ocean" -> Brush.verticalGradient(listOf(Color(0xFF031B2D), Color(0xFF075985), Color(0xFF082F49)))
+                "forest" -> Brush.verticalGradient(listOf(Color(0xFF071B12), Color(0xFF14532D), Color(0xFF052E16)))
+                "sunset" -> Brush.verticalGradient(listOf(Color(0xFF3B1028), Color(0xFF9A3412), Color(0xFF431407)))
+                "plain" -> Brush.verticalGradient(listOf(Color(0xFF171717), Color(0xFF262626)))
+                else -> Brush.verticalGradient(listOf(Color(0xFF060B16), Color(0xFF111F45), Color(0xFF291A50)))
+            })
             .background(Brush.radialGradient(listOf(glow.copy(alpha = 0.40f), Color.Transparent), radius = 1100f))
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
+        if (customBackground != null) {
+            Image(customBackground.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)))
+        }
         if (devices.isEmpty()) {
             Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Text(stringResource(R.string.shelf_empty), color = Color.White, textAlign = TextAlign.Center, fontSize = 18.sp)
@@ -212,6 +265,9 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
                     vm = vm,
                     face = if (isCurrent) face else FACE_SUMMARY,
                     tint = if (settings.shelfMatchColor) parseColorOrNull(devices[page].colorHex) else null,
+                    fontFamily = shelfFont,
+                    fontSize = settings.shelfFontSize.sp,
+                    fontColor = shelfTextColor,
                     onOpen = {
                         if (openingId == null) {
                             openingStory = isCurrent && face == FACE_STORY
@@ -294,7 +350,7 @@ private fun ClockBlock(now: LocalDateTime, count: Int, compact: Boolean) {
 
 /** The whole card is tappable (opens the device). Its content animates between the summary and one other face. */
 @Composable
-private fun GlassCard(device: DeviceEntity, vm: AppViewModel, face: Int, tint: Color?, onOpen: () -> Unit, modifier: Modifier) {
+private fun GlassCard(device: DeviceEntity, vm: AppViewModel, face: Int, tint: Color?, fontFamily: FontFamily, fontSize: androidx.compose.ui.unit.TextUnit, fontColor: Color, onOpen: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(36.dp)
     val lang = currentLang()
     val fill = if (tint != null) Brush.linearGradient(listOf(tint.copy(alpha = 0.50f), tint.copy(alpha = 0.16f)))
@@ -325,7 +381,7 @@ private fun GlassCard(device: DeviceEntity, vm: AppViewModel, face: Int, tint: C
     ) {
         DeviceAvatar(device, vm.container.files, if (face == FACE_SUMMARY) 150.dp else 64.dp, Modifier.clickable(onClick = onOpen))
         Spacer(Modifier.height(14.dp))
-        Text(device.name.ifBlank { device.model }, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        Text(device.name.ifBlank { device.model }, color = fontColor, fontSize = fontSize, fontFamily = fontFamily, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         AnimatedContent(
             targetState = face,
@@ -335,7 +391,7 @@ private fun GlassCard(device: DeviceEntity, vm: AppViewModel, face: Int, tint: C
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 when (f) {
                     FACE_DETAILS -> {
-                        FaceTitle(stringResource(R.string.section_details))
+                        FaceTitle(stringResource(R.string.section_details), fontFamily, fontColor)
                         val rows = listOfNotNull(
                             device.model.takeIf { it.isNotBlank() && it != device.name },
                             device.typeEnum.text(),
@@ -345,25 +401,25 @@ private fun GlassCard(device: DeviceEntity, vm: AppViewModel, face: Int, tint: C
                             listOfNotNull(device.storageGb?.let { "$it GB" }, device.ramGb?.let { "$it GB RAM" }).joinToString(" • ").takeIf { it.isNotBlank() },
                             device.colorName.takeIf { it.isNotBlank() },
                         )
-                        rows.take(6).forEach { FaceLine(it) }
+                        rows.take(6).forEach { FaceLine(it, fontFamily, fontColor, fontSize) }
                     }
                     FACE_OWNERSHIP -> {
-                        FaceTitle(stringResource(R.string.shelf_ownership))
+                        FaceTitle(stringResource(R.string.shelf_ownership), fontFamily, fontColor)
                         val days = ((System.currentTimeMillis() - device.createdAt) / 86_400_000L).toInt().coerceAtLeast(0)
-                        FaceLine(stringResource(R.string.shelf_added, com.pixistory.util.formatDate(device.createdAt)))
-                        FaceLine(stringResource(R.string.shelf_owned_days, days))
-                        device.price?.let { FaceLine(stringResource(R.string.f_price) + ": " + com.pixistory.util.formatMoney(it, device.currency)) }
-                        device.groupName.takeIf { it.isNotBlank() }?.let { FaceLine(it) }
-                        device.notes.takeIf { it.isNotBlank() }?.let { FaceLine(it.take(90)) }
+                        FaceLine(stringResource(R.string.shelf_added, com.pixistory.util.formatDate(device.createdAt)), fontFamily, fontColor, fontSize)
+                        FaceLine(stringResource(R.string.shelf_owned_days, days), fontFamily, fontColor, fontSize)
+                        device.price?.let { FaceLine(stringResource(R.string.f_price) + ": " + com.pixistory.util.formatMoney(it, device.currency), fontFamily, fontColor, fontSize) }
+                        device.groupName.takeIf { it.isNotBlank() }?.let { FaceLine(it, fontFamily, fontColor, fontSize) }
+                        device.notes.takeIf { it.isNotBlank() }?.let { FaceLine(it.take(90), fontFamily, fontColor, fontSize) }
                     }
                     FACE_SPECS -> {
-                        FaceTitle(stringResource(R.string.pixel_specs))
-                        known?.specs?.entries?.take(5)?.forEach { (k, v) -> FaceLine("${specLabel(k)}: $v") }
+                        FaceTitle(stringResource(R.string.pixel_specs), fontFamily, fontColor)
+                        known?.specs?.entries?.take(5)?.forEach { (k, v) -> FaceLine("${specLabel(k)}: $v", fontFamily, fontColor, fontSize) }
                     }
                     FACE_STORY -> {
-                        FaceTitle(stringResource(R.string.shelf_story))
+                        FaceTitle(stringResource(R.string.shelf_story), fontFamily, fontColor)
                         val story = known?.let { vm.container.knowledge.gen(it.gen)?.history?.get(lang) }.orEmpty()
-                        Text(firstSentences(story, 330), color = Color.White.copy(alpha = 0.92f), fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 9, overflow = TextOverflow.Ellipsis)
+                        Text(firstSentences(story, 330), color = fontColor.copy(alpha = 0.92f), fontSize = fontSize, fontFamily = fontFamily, textAlign = TextAlign.Center, maxLines = 9, overflow = TextOverflow.Ellipsis)
                     }
                     else -> {
                         val sub = listOfNotNull(
