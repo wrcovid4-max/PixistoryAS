@@ -113,11 +113,11 @@ internal fun AvailabilitySection(data: FeatureData, fold: FoldState, embedded: B
                     }
                 }
             }
-            if (embedded) {
-                Column(Modifier.fillMaxWidth().padding(16.dp, 8.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = countryItems)
-            } else {
-                LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = countryItems)
-            }
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp, 8.dp, 16.dp, 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                content = countryItems,
+            )
         }
     }
 
@@ -127,24 +127,28 @@ internal fun AvailabilitySection(data: FeatureData, fold: FoldState, embedded: B
             list(if (embedded) Modifier.weight(0.4f) else Modifier.weight(0.4f).fillMaxHeight())
             Spacer(Modifier.width(gap))
             Box(Modifier.weight(0.6f).fillMaxHeight()) {
-                if (selected != null) CountryDetail(selected, data, onBack = null)
+                if (selected != null) CountryDetail(selected, data, onBack = null, embedded = embedded)
                 else EmptyState(Icons.Filled.Public, stringResource(R.string.feat_pick_country), stringResource(R.string.feat_pick_country_body))
             }
         }
     } else if (selected != null) {
         BackHandler { selectedSlug = null }
-        CountryDetail(selected, data, onBack = { selectedSlug = null })
+        CountryDetail(selected, data, onBack = { selectedSlug = null }, embedded = embedded)
     } else {
         list(if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize())
     }
 }
 
 @Composable
-private fun CountryDetail(country: Country, data: FeatureData, onBack: (() -> Unit)?) {
+private fun CountryDetail(country: Country, data: FeatureData, onBack: (() -> Unit)?, embedded: Boolean = false) {
     val uri = LocalUriHandler.current
     val c = MaterialTheme.colorScheme
     val groups = remember(country) { data.features.groupBy { data.statusOf(it, country) } }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        (if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize().verticalScroll(rememberScrollState()))
+            .navigationBarsPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Column(Modifier.widthIn(max = 720.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
@@ -231,11 +235,11 @@ internal fun GraveyardSection(data: FeatureData, embedded: Boolean = false) {
             shown.forEach { g -> GraveCard(g, today) { if (g.link.isNotBlank()) uri.openUri(g.link) } }
             Text(stringResource(R.string.grave_source), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
-        if (embedded) {
-            Column(Modifier.fillMaxWidth().padding(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = graveItems)
-        } else {
-            LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = graveItems)
-        }
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp, 4.dp, 16.dp, 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            content = graveItems,
+        )
     }
 }
 
@@ -282,8 +286,11 @@ internal fun FoldAppsSection(data: FeatureData, embedded: Boolean = false) {
         data.foldApps.forEach { a -> FoldAppCard(a) { uri.openUri(a.url) } }
         Text(stringResource(R.string.fold_source), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
     }
-    if (embedded) Column(Modifier.fillMaxWidth().padding(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = foldItems)
-    else LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = foldItems)
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp, 4.dp, 16.dp, 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        content = foldItems,
+    )
 }
 
 // ---------------------------------------------------------------- apps tagged for Googlebooks
@@ -344,13 +351,16 @@ internal fun GooglebookAppsSection(data: FeatureData, embedded: Boolean = false)
             }
         good.forEach { a -> GooglebookAppCard(a) { uri.openUri(a.url) } }
         if (steerAway.isNotEmpty()) {
-            item { Text(stringResource(R.string.gb_steer_away), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp)) }
+            Text(stringResource(R.string.gb_steer_away), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
             steerAway.forEach { a -> GooglebookAppCard(a) { uri.openUri(a.url) } }
         }
-        item { Text(stringResource(R.string.gb_source, data.googlebookUpdated), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
+        Text(stringResource(R.string.gb_source, data.googlebookUpdated), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
     }
-    if (embedded) Column(Modifier.fillMaxWidth().padding(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = googlebookItems)
-    else LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = googlebookItems)
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp, 4.dp, 16.dp, 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        content = googlebookItems,
+    )
 }
 
 /** An equal-width, centred tag pill, so the five legend rows line up. */
