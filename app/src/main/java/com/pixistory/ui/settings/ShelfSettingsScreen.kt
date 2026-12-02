@@ -40,7 +40,7 @@ fun ShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit, onStartShelf: () 
         }
     }
     Column(Modifier.fillMaxSize()) {
-        PixiTopBar(title = { Text("Shelf Settings") }, onBack = onClose)
+        PixiTopBar(title = { Text("Shelf Settings") }, navigationIcon = { androidx.compose.material3.IconButton(onClick = onClose) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } }, large = false)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
