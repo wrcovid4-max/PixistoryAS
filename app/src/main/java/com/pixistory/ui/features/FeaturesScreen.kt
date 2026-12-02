@@ -114,7 +114,7 @@ internal fun AvailabilitySection(data: FeatureData, fold: FoldState, embedded: B
                 }
             }
             Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp, 8.dp, 16.dp, 24.dp),
+                Modifier.fillMaxWidth().then(if (embedded) Modifier else Modifier.verticalScroll(rememberScrollState())).padding(16.dp, 8.dp, 16.dp, 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 content = countryItems,
             )
@@ -218,7 +218,7 @@ internal fun GraveyardSection(data: FeatureData, embedded: Boolean = false) {
                 }
         }
     }
-    Column(Modifier.fillMaxSize()) {
+    Column(if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
         OutlinedTextField(
             query, { query = it }, singleLine = true,
             leadingIcon = { Icon(Icons.Filled.Search, null) },
@@ -236,7 +236,7 @@ internal fun GraveyardSection(data: FeatureData, embedded: Boolean = false) {
             Text(stringResource(R.string.grave_source), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp, 4.dp, 16.dp, 24.dp),
+            Modifier.fillMaxWidth().then(if (embedded) Modifier else Modifier.verticalScroll(rememberScrollState())).padding(16.dp, 4.dp, 16.dp, 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             content = graveItems,
         )
@@ -320,35 +320,28 @@ internal fun GooglebookAppsSection(data: FeatureData, embedded: Boolean = false)
     val good = data.googlebookApps.filter { it.tag != "BETTER_WEB" && it.tag != "MOBILE" }
     val steerAway = data.googlebookApps.filter { it.tag == "BETTER_WEB" || it.tag == "MOBILE" }
     val googlebookItems: @Composable ColumnScope.() -> Unit = {
-            Card(colors = CardDefaults.cardColors(containerColor = c.primaryContainer), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.gb_title), style = MaterialTheme.typography.titleMedium, color = c.onPrimaryContainer)
-                    Text(data.googlebookIntro.ifBlank { stringResource(R.string.gb_intro) }, style = MaterialTheme.typography.bodyMedium, color = c.onPrimaryContainer)
-                }
+        Card(colors = CardDefaults.cardColors(containerColor = c.primaryContainer), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.gb_title), style = MaterialTheme.typography.titleMedium, color = c.onPrimaryContainer)
+                Text(data.googlebookIntro.ifBlank { stringResource(R.string.gb_intro) }, style = MaterialTheme.typography.bodyMedium, color = c.onPrimaryContainer)
             }
-            // Centred and evenly spaced: title, then each tag as an equal-width pill with its meaning under it.
-            Card(colors = CardDefaults.cardColors(containerColor = c.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    Modifier.fillMaxWidth().padding(vertical = 18.dp, horizontal = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Text(stringResource(R.string.gb_tags_title), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
-                    GOOGLEBOOK_TAGS.forEachIndexed { index, (label, meaning) ->
-                        if (index > 0) Box(Modifier.fillMaxWidth(0.35f).height(1.dp).background(c.outlineVariant))
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            LegendPill(label, if (label == "Better on the website" || label == "Built for mobile") c.error else c.secondary)
-                            Text(
-                                stringResource(meaning),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = c.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth(0.9f),
-                            )
-                        }
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = c.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
+            Column(
+                Modifier.fillMaxWidth().padding(vertical = 18.dp, horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(stringResource(R.string.gb_tags_title), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+                GOOGLEBOOK_TAGS.forEachIndexed { index, (label, meaning) ->
+                    if (index > 0) Box(Modifier.fillMaxWidth(0.35f).height(1.dp).background(c.outlineVariant))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LegendPill(label, if (label == "Better on the website" || label == "Built for mobile") c.error else c.secondary)
+                        Text(stringResource(meaning), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(0.9f))
                     }
                 }
             }
+        }
         good.forEach { a -> GooglebookAppCard(a) { uri.openUri(a.url) } }
         if (steerAway.isNotEmpty()) {
             Text(stringResource(R.string.gb_steer_away), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
@@ -357,7 +350,7 @@ internal fun GooglebookAppsSection(data: FeatureData, embedded: Boolean = false)
         Text(stringResource(R.string.gb_source, data.googlebookUpdated), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
     }
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp, 4.dp, 16.dp, 24.dp),
+        Modifier.fillMaxWidth().then(if (embedded) Modifier else Modifier.verticalScroll(rememberScrollState())).padding(16.dp, 4.dp, 16.dp, 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         content = googlebookItems,
     )
