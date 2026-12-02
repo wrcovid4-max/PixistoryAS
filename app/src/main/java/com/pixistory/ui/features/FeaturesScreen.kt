@@ -68,7 +68,7 @@ fun FeaturesScreen(vm: AppViewModel, fold: FoldState) {
 // ---------------------------------------------------------------- availability by country
 
 @Composable
-internal fun AvailabilitySection(data: FeatureData, fold: FoldState) {
+internal fun AvailabilitySection(data: FeatureData, fold: FoldState, embedded: Boolean = false) {
     var selectedSlug by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     val selected = data.countries.firstOrNull { it.slug == selectedSlug }
@@ -86,14 +86,9 @@ internal fun AvailabilitySection(data: FeatureData, fold: FoldState) {
                 placeholder = { Text(stringResource(R.string.feat_search_country)) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             )
-            LazyColumn(
-                contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item {
-                    Text(stringResource(R.string.feat_availability_intro, data.features.size, data.trackedCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                items(shown, key = { it.slug }) { c ->
+            val countryItems: @Composable ColumnScope.() -> Unit = {
+                Text(stringResource(R.string.feat_availability_intro, data.features.size, data.trackedCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                shown.forEach { c ->
                     val yes = data.features.count { data.statusOf(it, c) == Avail.AVAILABLE }
                     val no = data.features.count { data.statusOf(it, c) == Avail.NOT_AVAILABLE }
                     val isMine = c.iso.equals(mine, true)
@@ -118,13 +113,18 @@ internal fun AvailabilitySection(data: FeatureData, fold: FoldState) {
                     }
                 }
             }
+            if (embedded) {
+                Column(Modifier.fillMaxWidth().padding(16.dp, 8.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = countryItems)
+            } else {
+                LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = countryItems)
+            }
         }
     }
 
     if (fold.isWide) {
         val gap = if (fold.isBook) (fold.hinge?.width ?: 0f).dp else 1.dp
-        Row(Modifier.fillMaxSize()) {
-            list(Modifier.weight(0.4f).fillMaxHeight())
+        Row(if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
+            list(if (embedded) Modifier.weight(0.4f) else Modifier.weight(0.4f).fillMaxHeight())
             Spacer(Modifier.width(gap))
             Box(Modifier.weight(0.6f).fillMaxHeight()) {
                 if (selected != null) CountryDetail(selected, data, onBack = null)
@@ -135,7 +135,7 @@ internal fun AvailabilitySection(data: FeatureData, fold: FoldState) {
         BackHandler { selectedSlug = null }
         CountryDetail(selected, data, onBack = { selectedSlug = null })
     } else {
-        list(Modifier.fillMaxSize())
+        list(if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize())
     }
 }
 
@@ -196,7 +196,7 @@ private fun FeatureGroup(title: String, features: List<AvailFeature>, color: Col
 // ---------------------------------------------------------------- Killed by Google
 
 @Composable
-internal fun GraveyardSection(data: FeatureData) {
+internal fun GraveyardSection(data: FeatureData, embedded: Boolean = false) {
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableIntStateOf(0) }
     val uri = LocalUriHandler.current
@@ -226,10 +226,15 @@ internal fun GraveyardSection(data: FeatureData) {
                 PixiChip(selected = filter == i, onClick = { filter = i }, label = { Text(stringResource(r)) })
             }
         }
-        LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item { Text(stringResource(R.string.grave_count, shown.size), style = MaterialTheme.typography.titleSmall, color = c.onSurfaceVariant) }
-            items(shown, key = { it.name + it.closed }) { g -> GraveCard(g, today) { if (g.link.isNotBlank()) uri.openUri(g.link) } }
-            item { Text(stringResource(R.string.grave_source), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
+        val graveItems: @Composable ColumnScope.() -> Unit = {
+            Text(stringResource(R.string.grave_count, shown.size), style = MaterialTheme.typography.titleSmall, color = c.onSurfaceVariant)
+            shown.forEach { g -> GraveCard(g, today) { if (g.link.isNotBlank()) uri.openUri(g.link) } }
+            Text(stringResource(R.string.grave_source), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+        }
+        if (embedded) {
+            Column(Modifier.fillMaxWidth().padding(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = graveItems)
+        } else {
+            LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = graveItems)
         }
     }
 }
@@ -259,28 +264,26 @@ private fun GraveCard(g: GraveItem, today: String, onOpen: () -> Unit) {
 // ---------------------------------------------------------------- Pixel Fold apps
 
 @Composable
-internal fun FoldAppsSection(data: FeatureData) {
+internal fun FoldAppsSection(data: FeatureData, embedded: Boolean = false) {
     val uri = LocalUriHandler.current
     val c = MaterialTheme.colorScheme
-    LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            Card(colors = CardDefaults.cardColors(containerColor = c.primaryContainer), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.fold_title), style = MaterialTheme.typography.titleMedium, color = c.onPrimaryContainer)
-                    Text(stringResource(R.string.fold_intro), style = MaterialTheme.typography.bodyMedium, color = c.onPrimaryContainer)
-                }
+    val foldItems: @Composable ColumnScope.() -> Unit = {
+        Card(colors = CardDefaults.cardColors(containerColor = c.primaryContainer), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.fold_title), style = MaterialTheme.typography.titleMedium, color = c.onPrimaryContainer)
+                Text(stringResource(R.string.fold_intro), style = MaterialTheme.typography.bodyMedium, color = c.onPrimaryContainer)
             }
         }
-        item {
-            Row(verticalAlignment = Alignment.Top) {
-                Icon(Icons.Outlined.Info, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.fold_this_app), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
-            }
+        Row(verticalAlignment = Alignment.Top) {
+            Icon(Icons.Outlined.Info, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.fold_this_app), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
         }
-        items(data.foldApps, key = { it.pkg }) { a -> FoldAppCard(a) { uri.openUri(a.url) } }
-        item { Text(stringResource(R.string.fold_source), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
+        data.foldApps.forEach { a -> FoldAppCard(a) { uri.openUri(a.url) } }
+        Text(stringResource(R.string.fold_source), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
     }
+    if (embedded) Column(Modifier.fillMaxWidth().padding(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = foldItems)
+    else LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = foldItems)
 }
 
 // ---------------------------------------------------------------- apps tagged for Googlebooks
@@ -304,21 +307,18 @@ private fun googlebookTagLabel(tag: String): String = when (tag) {
 }
 
 @Composable
-internal fun GooglebookAppsSection(data: FeatureData) {
+internal fun GooglebookAppsSection(data: FeatureData, embedded: Boolean = false) {
     val uri = LocalUriHandler.current
     val c = MaterialTheme.colorScheme
     val good = data.googlebookApps.filter { it.tag != "BETTER_WEB" && it.tag != "MOBILE" }
     val steerAway = data.googlebookApps.filter { it.tag == "BETTER_WEB" || it.tag == "MOBILE" }
-    LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
+    val googlebookItems: @Composable ColumnScope.() -> Unit = {
             Card(colors = CardDefaults.cardColors(containerColor = c.primaryContainer), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(stringResource(R.string.gb_title), style = MaterialTheme.typography.titleMedium, color = c.onPrimaryContainer)
                     Text(data.googlebookIntro.ifBlank { stringResource(R.string.gb_intro) }, style = MaterialTheme.typography.bodyMedium, color = c.onPrimaryContainer)
                 }
             }
-        }
-        item {
             // Centred and evenly spaced: title, then each tag as an equal-width pill with its meaning under it.
             Card(colors = CardDefaults.cardColors(containerColor = c.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
                 Column(
@@ -342,14 +342,15 @@ internal fun GooglebookAppsSection(data: FeatureData) {
                     }
                 }
             }
-        }
-        items(good, key = { it.pkg }) { a -> GooglebookAppCard(a) { uri.openUri(a.url) } }
+        good.forEach { a -> GooglebookAppCard(a) { uri.openUri(a.url) } }
         if (steerAway.isNotEmpty()) {
             item { Text(stringResource(R.string.gb_steer_away), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp)) }
-            items(steerAway, key = { it.pkg }) { a -> GooglebookAppCard(a) { uri.openUri(a.url) } }
+            steerAway.forEach { a -> GooglebookAppCard(a) { uri.openUri(a.url) } }
         }
         item { Text(stringResource(R.string.gb_source, data.googlebookUpdated), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
     }
+    if (embedded) Column(Modifier.fillMaxWidth().padding(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = googlebookItems)
+    else LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = googlebookItems)
 }
 
 /** An equal-width, centred tag pill, so the five legend rows line up. */
