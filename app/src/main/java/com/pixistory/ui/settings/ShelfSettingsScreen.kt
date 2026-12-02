@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.pixistory.ui.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
