@@ -30,6 +30,7 @@ import com.pixistory.ui.devices.DevicesScreen
 import com.pixistory.ui.features.DiscoverScreen
 import com.pixistory.ui.settings.AboutScreen
 import com.pixistory.ui.settings.SettingsScreen
+import com.pixistory.ui.settings.ShelfSettingsScreen
 import com.pixistory.ui.shelf.ShelfScreen
 
 enum class MainTab(@StringRes val label: Int, val icon: ImageVector) {
@@ -48,6 +49,7 @@ fun PixistoryRoot(container: AppContainer, pendingAction: String?, onActionConsu
     val tab = MainTab.valueOf(tabName)
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var shelfOpen by rememberSaveable { mutableStateOf(false) }
+    var shelfSettingsOpen by rememberSaveable { mutableStateOf(false) }
     var focusStory by rememberSaveable { mutableStateOf(false) }
     var aboutOpen by rememberSaveable { mutableStateOf(false) }
     var showLaunch by rememberSaveable { mutableStateOf(true) }
@@ -62,7 +64,7 @@ fun PixistoryRoot(container: AppContainer, pendingAction: String?, onActionConsu
         }
         if (pendingAction != null) onActionConsumed()
     }
-    BackHandler(enabled = tab != MainTab.DEVICES && editing == null && !shelfOpen && !aboutOpen) {
+    BackHandler(enabled = tab != MainTab.DEVICES && editing == null && !shelfOpen && !shelfSettingsOpen && !aboutOpen) {
         tabName = MainTab.DEVICES.name
     }
 
@@ -113,7 +115,7 @@ fun PixistoryRoot(container: AppContainer, pendingAction: String?, onActionConsu
                         MainTab.DISCOVER -> DiscoverScreen(vm, fold)
                         MainTab.ANALYSIS -> AnalysisScreen(vm, fold)
                         MainTab.ASK -> AskScreen(vm, fold)
-                        MainTab.SETTINGS -> SettingsScreen(vm, onOpenShelf = { shelfOpen = true }, onOpenAbout = { aboutOpen = true })
+                        MainTab.SETTINGS -> SettingsScreen(vm, onOpenShelfSettings = { shelfSettingsOpen = true }, onOpenAbout = { aboutOpen = true })
                     }
                 }
             }
@@ -130,6 +132,13 @@ fun PixistoryRoot(container: AppContainer, pendingAction: String?, onActionConsu
                     onClose = vm::closeEditor,
                 )
             }
+        }
+        if (shelfSettingsOpen) {
+            ShelfSettingsScreen(
+                vm = vm,
+                onClose = { shelfSettingsOpen = false },
+                onStartShelf = { shelfSettingsOpen = false; shelfOpen = true },
+            )
         }
         if (shelfOpen) {
             ShelfScreen(
