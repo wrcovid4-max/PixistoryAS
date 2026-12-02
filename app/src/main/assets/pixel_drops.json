@@ -2619,6 +2619,68 @@
      "devices": []
     }
    ]
+  },
+  {
+   "id": "2026-12-android17",
+   "date": "2026-12-01",
+   "title": {
+    "en": "Android 17 December Release",
+    "ur": "اینڈرائیڈ 17 دسمبر ریلیز"
+   },
+   "tie": {
+    "en": "Android 17 December update",
+    "ur": "اینڈرائیڈ 17 دسمبر اپ ڈیٹ"
+   },
+   "summary": {
+    "en": "Google's Android 17 December release adds four platform updates: more precise colour controls, Auracast voice broadcasting, expanded Advanced Protection controls and hearing-aid controls from the lock screen and Gemini. Availability depends on supported devices, hardware, region and rollout.",
+    "ur": "گوگل کی اینڈرائیڈ 17 دسمبر ریلیز میں چار اہم اپ ڈیٹس شامل ہیں: رنگوں پر مزید باریک کنٹرول، اوراکاسٹ وائس براڈکاسٹنگ، ایڈوانسڈ پروٹیکشن کے اضافی حفاظتی اختیارات، اور لاک اسکرین و جیمنائی سے سماعت کے آلات کا کنٹرول۔ دستیابی معاون ڈیوائس، ہارڈویئر، خطے اور مرحلہ وار اجرا پر منحصر ہے۔"
+   },
+   "features": [
+    {
+     "en": "Custom colour controls add a hue slider and four intensity styles: Natural, Soft, Bright and Bold. Supported apps can adapt to light and dark wallpaper themes.",
+     "ur": "کسٹم کلر کنٹرولز میں رنگت کے لیے سلائیڈر اور شدت کے چار انداز شامل ہیں: نیچرل، سوفٹ، برائٹ اور بولڈ۔ معاون ایپس لائٹ اور ڈارک وال پیپر تھیمز کے مطابق ڈھل سکتی ہیں۔"
+    },
+    {
+     "en": "Auracast voice broadcast is in preview. Use the phone microphone or a connected wired-headset microphone to broadcast to nearby compatible Auracast headphones, hearing devices or Android phones. Listeners can join through Quick Settings, QR codes or NFC; Live Captions and translation can appear on-screen.",
+     "ur": "اوراکاسٹ وائس براڈکاسٹ پری ویو میں ہے۔ فون کے مائیکروفون یا منسلک وائرڈ ہیڈسیٹ کے مائیکروفون سے قریبی معاون اوراکاسٹ ہیڈفونز، سماعت کے آلات یا اینڈرائیڈ فونز پر آواز نشر کی جا سکتی ہے۔ سننے والے کوئیک سیٹنگز، کیو آر کوڈ یا این ایف سی سے شامل ہو سکتے ہیں؛ لائیو کیپشنز اور ترجمہ اسکرین پر دکھائے جا سکتے ہیں۔"
+    },
+    {
+     "en": "Advanced Protection adds optional expert controls including USB protection and the ability to disable automatic reconnection to unsecured Wi-Fi. It can be paused for three hours before automatically reactivating.",
+     "ur": "ایڈوانسڈ پروٹیکشن میں اختیاری اضافی کنٹرولز شامل ہیں، جن میں یو ایس بی پروٹیکشن اور غیر محفوظ وائی فائی سے خودکار دوبارہ کنکشن بند کرنے کا اختیار شامل ہے۔ اسے تین گھنٹوں کے لیے عارضی طور پر روکا جا سکتا ہے، جس کے بعد یہ خودکار طور پر دوبارہ فعال ہو جاتا ہے۔"
+    },
+    {
+     "en": "Compatible hearing aids can be controlled directly from the lock screen or through hands-free Gemini commands.",
+     "ur": "معاون سماعت کے آلات کو براہ راست لاک اسکرین سے یا جیمنائی کے ہینڈز فری وائس کمانڈز کے ذریعے کنٹرول کیا جا سکتا ہے۔"
+    }
+   ],
+   "devices": [],
+   "note": {
+    "en": "This is an Android 17 platform release, not a Pixel-exclusive feature drop. Google says it is rolling out to supported phones and tablets over the coming months. Auracast requires compatible hardware and is in preview; hearing-aid controls require compatible hearing devices. Google has not published a complete Pixel-by-Pixel eligibility list for every feature.",
+    "ur": "یہ اینڈرائیڈ 17 پلیٹ فارم ریلیز ہے، صرف پکسل کے لیے مخصوص فیچر ڈراپ نہیں۔ گوگل کے مطابق یہ آئندہ مہینوں میں معاون فونز اور ٹیبلٹس پر مرحلہ وار جاری ہوگی۔ اوراکاسٹ کے لیے مطابقت رکھنے والا ہارڈویئر درکار ہے اور یہ پری ویو میں ہے؛ سماعت کے آلات کے کنٹرول کے لیے مطابقت رکھنے والے ہیئرنگ ایڈز ضروری ہیں۔ گوگل نے ہر فیچر کے لیے پکسل ماڈل کے لحاظ سے مکمل اہلیت کی فہرست جاری نہیں کی۔"
+   },
+   "details": [
+    {
+     "title": "Custom colour controls",
+     "desc": "A hue slider and four intensity presets—Natural, Soft, Bright and Bold—provide finer control over the system colour palette. Supported apps can adapt to light and dark wallpaper themes.",
+     "devices": []
+    },
+    {
+     "title": "Auracast voice broadcasting",
+     "desc": "Broadcast your voice using the phone microphone or a connected wired headset microphone to nearby compatible Auracast listeners. Join streams from Quick Settings, QR codes or NFC. Live Captions and translation are supported on-screen. This feature is in preview and requires compatible Auracast hardware.",
+     "devices": []
+    },
+    {
+     "title": "Advanced Protection expert features",
+     "desc": "Optional USB protection and a setting to prevent automatic reconnection to unsecured Wi-Fi networks. Advanced Protection can be paused for three hours and then automatically turns back on. Availability is limited to supported Android 17 devices receiving the December quarterly platform release.",
+     "devices": []
+    },
+    {
+     "title": "Hearing-aid lock-screen and Gemini controls",
+     "desc": "Control compatible hearing aids from the lock screen or with hands-free Gemini commands. Requires a compatible hearing device; availability depends on device and rollout.",
+     "devices": []
+    }
+   ],
+   "source": "https://blog.google/products-and-platforms/platforms/android/android-17-december-2026-release/"
   }
  ]
 }
