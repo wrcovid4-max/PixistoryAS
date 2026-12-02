@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.pixistory.ui.shelf
@@ -437,13 +438,28 @@ private fun GlassCard(device: DeviceEntity, vm: AppViewModel, face: Int, tint: C
 }
 
 @Composable
-private fun FaceTitle(text: String) {
-    Text(text.uppercase(), color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+private fun FaceTitle(text: String, fontFamily: FontFamily, fontColor: Color) {
+    Text(
+        text.uppercase(),
+        color = fontColor.copy(alpha = 0.75f),
+        fontSize = 12.sp,
+        fontFamily = fontFamily,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 1.5.sp,
+    )
 }
 
 @Composable
-private fun FaceLine(text: String) {
-    Text(text, color = Color.White.copy(alpha = 0.95f), fontSize = 15.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+private fun FaceLine(text: String, fontFamily: FontFamily, fontColor: Color, fontSize: androidx.compose.ui.unit.TextUnit) {
+    Text(
+        text,
+        color = fontColor.copy(alpha = 0.95f),
+        fontSize = fontSize,
+        fontFamily = fontFamily,
+        textAlign = TextAlign.Center,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
