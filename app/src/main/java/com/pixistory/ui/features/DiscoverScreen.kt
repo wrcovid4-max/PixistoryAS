@@ -44,10 +44,10 @@ fun DiscoverScreen(vm: AppViewModel, fold: FoldState) {
         Box(Modifier.fillMaxWidth()) {
             when (section) {
                 0 -> PixelDropsScreen(vm, fold, embedded = true)
-                1 -> AvailabilitySection(data, fold)
-                2 -> GraveyardSection(data)
-                3 -> FoldAppsSection(data)
-                else -> GooglebookAppsSection(data)
+                1 -> AvailabilitySection(data, fold, embedded = true)
+                2 -> GraveyardSection(data, embedded = true)
+                3 -> FoldAppsSection(data, embedded = true)
+                else -> GooglebookAppsSection(data, embedded = true)
             }
         }
     }
