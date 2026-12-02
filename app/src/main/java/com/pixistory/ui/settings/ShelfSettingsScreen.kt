@@ -1,0 +1,125 @@
+package com.pixistory.ui.settings
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pixistory.data.model.DeviceStatus
+import com.pixistory.data.model.statusEnum
+import com.pixistory.ui.AppViewModel
+import com.pixistory.ui.common.PixiTopBar
+
+@Composable
+fun ShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit, onStartShelf: () -> Unit) {
+    val context = LocalContext.current
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val allDevices by vm.devices.collectAsStateWithLifecycle()
+    val devices = remember(allDevices) { allDevices.filter { it.statusEnum == DeviceStatus.OWNED } }
+    val visible = remember(settings.shelfVisibleDeviceIds, devices) {
+        if (settings.shelfVisibleDeviceIds == "*") devices.map { it.id }.toSet()
+        else settings.shelfVisibleDeviceIds.split(',').filter { it.isNotBlank() }.toSet()
+    }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let {
+            runCatching { context.contentResolver.takePersistableUriPermission(it, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            vm.updateSettings { s -> s.copy(shelfBackground = "image", shelfBackgroundUri = it.toString()) }
+        }
+    }
+    val musicPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let {
+            runCatching { context.contentResolver.takePersistableUriPermission(it, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            vm.updateSettings { s -> s.copy(shelfMusicUri = it.toString()) }
+        }
+    }
+    Column(Modifier.fillMaxSize()) {
+        PixiTopBar(title = { Text("Shelf Settings") }, onBack = onClose)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Column(Modifier.fillMaxWidth().widthIn(max = 640.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("Background", style = MaterialTheme.typography.titleMedium)
+                Text("Choose a built-in shelf atmosphere or use your own image.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("midnight" to "Midnight", "ocean" to "Ocean", "forest" to "Forest", "sunset" to "Sunset", "plain" to "Plain").forEach { (key, label) ->
+                        FilterChip(selected = settings.shelfBackground == key, onClick = { vm.updateSettings { it.copy(shelfBackground = key) } }, label = { Text(label) })
+                    }
+                }
+                OutlinedButton(onClick = { imagePicker.launch(arrayOf("image/*")) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (settings.shelfBackgroundUri.isBlank()) "Choose background image" else "Change background image")
+                }
+                if (settings.shelfBackgroundUri.isNotBlank()) {
+                    Text("Custom image selected", style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = { vm.updateSettings { it.copy(shelfBackground = "midnight", shelfBackgroundUri = "") } }) { Text("Remove custom image") }
+                }
+
+                HorizontalDivider()
+                Text("Shelf music", style = MaterialTheme.typography.titleMedium)
+                Text("Choose an MP3 stored on your device. It will loop while Shelf is open.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = { musicPicker.launch(arrayOf("audio/mpeg", "audio/mp3", "audio/*")) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (settings.shelfMusicUri.isBlank()) "Choose MP3" else "Change MP3")
+                }
+                if (settings.shelfMusicUri.isNotBlank()) {
+                    Text(settings.shelfMusicUri.substringAfterLast('/').take(48), style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = { vm.updateSettings { it.copy(shelfMusicUri = "") } }) { Text("Remove music") }
+                }
+
+                HorizontalDivider()
+                Text("Typography", style = MaterialTheme.typography.titleMedium)
+                Text("Font type", style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("sans" to "Sans", "serif" to "Serif", "mono" to "Monospace", "cursive" to "Cursive").forEach { (key, label) ->
+                        FilterChip(selected = settings.shelfFont == key, onClick = { vm.updateSettings { it.copy(shelfFont = key) } }, label = { Text(label) })
+                    }
+                }
+                Text("Font size: ${settings.shelfFontSize} sp", style = MaterialTheme.typography.labelLarge)
+                Slider(value = settings.shelfFontSize.toFloat(), onValueChange = { v -> vm.updateSettings { it.copy(shelfFontSize = v.toInt()) } }, valueRange = 16f..36f, steps = 19)
+                Text("Font colour", style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("#FFFFFFFF" to "White", "#FFFFD166" to "Gold", "#FFB8D8FF" to "Ice blue", "#FFB7F7C1" to "Mint", "#FFFFB4A2" to "Coral").forEach { (hex, label) ->
+                        FilterChip(selected = settings.shelfFontColor == hex, onClick = { vm.updateSettings { it.copy(shelfFontColor = hex) } }, label = { Text(label) })
+                    }
+                }
+
+                HorizontalDivider()
+                Text("Devices on the shelf", style = MaterialTheme.typography.titleMedium)
+                Text("Turn individual owned devices on or off.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Show all owned devices", Modifier.weight(1f))
+                    Switch(checked = visible.size == devices.size, onCheckedChange = { checked ->
+                        vm.updateSettings { it.copy(shelfVisibleDeviceIds = if (checked) "*" else "") }
+                    })
+                }
+                devices.forEach { device ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(device.name.ifBlank { device.model }, style = MaterialTheme.typography.bodyLarge)
+                            if (device.model.isNotBlank() && device.model != device.name) Text(device.model, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(checked = device.id in visible, onCheckedChange = { checked ->
+                            val next = if (checked) visible + device.id else visible - device.id
+                            vm.updateSettings { it.copy(shelfVisibleDeviceIds = if (next.size == devices.size) "*" else next.joinToString(",")) }
+                        })
+                    }
+                }
+
+                HorizontalDivider()
+                Text("Animation speed", style = MaterialTheme.typography.titleMedium)
+                Text("Time each device stays on screen: ${settings.shelfCycleSeconds} seconds", style = MaterialTheme.typography.bodyMedium)
+                Slider(value = settings.shelfCycleSeconds.toFloat(), onValueChange = { v -> vm.updateSettings { it.copy(shelfCycleSeconds = v.toInt()) } }, valueRange = 4f..20f, steps = 15)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(onClick = onClose, modifier = Modifier.weight(1f)) { Text("Done") }
+                    Button(onClick = onStartShelf, modifier = Modifier.weight(1f)) { Text("Start Shelf") }
+                }
+            }
+        }
+    }
+}
