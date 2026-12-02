@@ -82,7 +82,6 @@ private const val FACE_DETAILS = 1
 private const val FACE_SPECS = 2
 private const val FACE_STORY = 3
 private const val FACE_OWNERSHIP = 4
-private const val DEFAULT_CYCLE_MS = 8000
 
 /**
  * Shelf mode: a glowing night-stand display. A big clock and a swipeable stack of glass cards, one per
@@ -116,7 +115,7 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
     val customBackground = remember(settings.shelfBackgroundUri) {
         runCatching {
             settings.shelfBackgroundUri.takeIf { it.isNotBlank() }?.let { uri ->
-                context.contentResolver.openInputStream(Uri.parse(uri))?.use(BitmapFactory::decodeStream)
+                context.contentResolver.openInputStream(Uri.parse(uri))?.use { BitmapFactory.decodeStream(it) }
             }
         }.getOrNull()
     }
