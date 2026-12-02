@@ -46,6 +46,18 @@ fun ShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit, onStartShelf: () 
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Column(Modifier.fillMaxWidth().widthIn(max = 640.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("Appearance", style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(com.pixistory.R.string.set_shelf_color), style = MaterialTheme.typography.bodyMedium)
+                        Text("Tint the shelf card using each device's own colour.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = settings.shelfMatchColor, onCheckedChange = { enabled ->
+                        vm.updateSettings { it.copy(shelfMatchColor = enabled) }
+                    })
+                }
+
+                HorizontalDivider()
                 Text("Background", style = MaterialTheme.typography.titleMedium)
                 Text("Choose a built-in shelf atmosphere or use your own image.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
