@@ -236,7 +236,7 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
 
         val clock: @Composable () -> Unit = {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                ClockBlock(now, devices.size, compact = fold.isTabletop)
+                ClockBlock(now, devices.size, compact = fold.isTabletop, fontFamily = shelfFont, fontSize = settings.shelfFontSize.sp, fontColor = shelfTextColor)
                 Spacer(Modifier.height(10.dp))
                 LinearProgressIndicator(
                     progress = { progress.value },
@@ -335,13 +335,20 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
 }
 
 @Composable
-private fun ClockBlock(now: LocalDateTime, count: Int, compact: Boolean) {
+private fun ClockBlock(now: LocalDateTime, count: Int, compact: Boolean, fontFamily: FontFamily, fontSize: androidx.compose.ui.unit.TextUnit, fontColor: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             now.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)),
-            color = Color.White, fontSize = if (compact) 52.sp else 72.sp, fontWeight = FontWeight.Light,
+            color = fontColor, fontFamily = fontFamily,
+            fontSize = fontSize * (if (compact) 52f / 24f else 72f / 24f),
+            fontWeight = FontWeight.Light,
         )
-        Text(now.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)), color = Color(0xFFB9C7DE), fontSize = 15.sp)
+        Text(
+            now.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
+            color = fontColor.copy(alpha = 0.82f),
+            fontFamily = fontFamily,
+            fontSize = fontSize * (15f / 24f),
+        )
         Spacer(Modifier.height(4.dp))
         Text(stringResource(R.string.shelf_count, count), color = Color(0xFF8FA2BF), fontSize = 12.sp)
     }
