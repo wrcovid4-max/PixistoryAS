@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalLayoutApi::class)
 
 package com.pixistory.ui.settings
 
@@ -45,7 +45,7 @@ fun ShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit, onStartShelf: () 
         }
     }
     Column(Modifier.fillMaxSize()) {
-        PixiTopBar(title = { Text("Shelf Settings") }, navigationIcon = { androidx.compose.material3.IconButton(onClick = onClose) { androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } }, large = false)
+        PixiTopBar(title = { Text("Shelf Settings") }, navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } }, large = false)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
