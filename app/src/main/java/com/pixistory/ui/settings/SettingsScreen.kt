@@ -29,7 +29,7 @@ import com.pixistory.util.AppLanguage
 import com.pixistory.util.formatDateTime
 
 @Composable
-fun SettingsScreen(vm: AppViewModel, onOpenAnimatedShelfSettings: () -> Unit, onOpenMyShelfSettings: () -> Unit, onOpenAbout: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, onOpenAnimatedShelfSettings: () -> Unit, onOpenMyShelfSettings: () -> Unit, onOpenAbout: () -> Unit, onOpenShelfSettings: () -> Unit = onOpenAnimatedShelfSettings) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val account by vm.account.collectAsStateWithLifecycle()
     val sync by vm.syncState.collectAsStateWithLifecycle()
