@@ -115,7 +115,7 @@ fun MyShelfScreen(
         ) {
             Text("My Shelf", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = shelfFont, fontSize = settings.myShelfFontSize.sp, color = shelfTextColor), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             TextButton(onClick = { showCollection = true }) {
-                Text("#${owned.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("#${owned.size}", style = MaterialTheme.typography.titleMedium.copy(fontFamily = shelfFont, fontSize = (settings.myShelfFontSize * 0.7f).sp, color = shelfTextColor), fontWeight = FontWeight.Bold)
             }
             IconButton(onClick = { showMyShelfSettings = true }) {
                 Icon(Icons.Filled.Settings, contentDescription = "My Shelf Settings")
@@ -135,7 +135,7 @@ fun MyShelfScreen(
                         Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(heading, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(heading, style = MaterialTheme.typography.titleLarge.copy(fontFamily = shelfFont, fontSize = (settings.myShelfFontSize * 0.9f).sp, color = shelfTextColor), fontWeight = FontWeight.Bold)
                         Spacer(Modifier.width(12.dp))
                         HorizontalDivider(Modifier.weight(1f), thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
                     }
