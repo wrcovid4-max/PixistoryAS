@@ -38,6 +38,16 @@ class FileStore(private val context: Context) {
         null
     }
 
+    /** Stores a camera-captured bitmap using the same private photo storage as picked images. */
+    fun savePhoto(bitmap: Bitmap, deviceId: String): String? = try {
+        val dir = File(root, "photos").apply { mkdirs() }
+        val rel = "photos/${deviceId}_${System.currentTimeMillis()}.jpg"
+        File(root, rel).outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 86, it) }
+        rel
+    } catch (e: Exception) {
+        null
+    }
+
     /** Copies a picked document (receipt, warranty card…). Returns Triple(relative path, display name, mime). */
     fun saveDocument(uri: Uri): Triple<String, String, String>? = try {
         var display = "file"
