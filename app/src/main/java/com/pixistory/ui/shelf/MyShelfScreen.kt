@@ -25,6 +25,7 @@ import com.pixistory.data.model.DeviceStatus
 import com.pixistory.data.model.statusEnum
 import com.pixistory.data.model.typeEnum
 import com.pixistory.ui.AppViewModel
+import com.pixistory.ui.settings.MyShelfSettingsScreen
 import com.pixistory.ui.common.DeviceAvatar
 import java.time.Instant
 import java.time.ZoneId
@@ -39,17 +40,19 @@ fun MyShelfScreen(
     val all by vm.devices.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val owned = remember(all) { all.filter { it.statusEnum == DeviceStatus.OWNED } }
-    val shelfDevices = remember(all, settings.shelfSortMode) {
-        if (settings.shelfSortMode == "status") all.filter { it.statusEnum != DeviceStatus.WISHLIST } else owned
+    val shelfDevices = remember(all, settings.myShelfSortMode) {
+        if (settings.myShelfSortMode == "status") all.filter { it.statusEnum != DeviceStatus.WISHLIST } else owned
     }
-    val visible = remember(shelfDevices, settings.shelfVisibleDeviceIds) {
-        if (settings.shelfVisibleDeviceIds == "*") shelfDevices
-        else shelfDevices.filter { it.id in settings.shelfVisibleDeviceIds.split(',') }
+    val visible = remember(shelfDevices, settings.myShelfVisibleDeviceIds) {
+        if (settings.myShelfVisibleDeviceIds == "*") shelfDevices
+        else shelfDevices.filter { it.id in settings.myShelfVisibleDeviceIds.split(',') }
     }
     var showCollection by remember { mutableStateOf(false) }
-    val specs = remember(settings.shelfSpecsVisible) { settings.shelfSpecsVisible.split(',').toSet() }
-    val sortedGroups = remember(visible, settings.shelfSortMode) {
-        when (settings.shelfSortMode) {
+    var showMyShelfSettings by remember { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = showMyShelfSettings) { showMyShelfSettings = false }
+    val specs = remember(settings.myShelfSpecsVisible) { settings.myShelfSpecsVisible.split(',').toSet() }
+    val sortedGroups = remember(visible, settings.myShelfSortMode) {
+        when (settings.myShelfSortMode) {
             "category" -> visible.groupBy { it.typeEnum.label }.toSortedMap()
             "status" -> visible.groupBy { if (it.statusEnum == DeviceStatus.OWNED) "Active" else "Archived" }.toSortedMap()
             else -> visible.groupBy { device ->
@@ -60,7 +63,9 @@ fun MyShelfScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    if (showMyShelfSettings) {
+        MyShelfSettingsScreen(vm = vm, onClose = { showMyShelfSettings = false })
+    } else Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -69,8 +74,8 @@ fun MyShelfScreen(
             TextButton(onClick = { showCollection = true }) {
                 Text("#${owned.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
-            IconButton(onClick = onOpenSettings) {
-                Icon(Icons.Filled.Settings, contentDescription = "Shelf Settings")
+            IconButton(onClick = { showMyShelfSettings = true }) {
+                Icon(Icons.Filled.Settings, contentDescription = "My Shelf Settings")
             }
             IconButton(onClick = onClose) {
                 Icon(Icons.Filled.Close, contentDescription = "Close My Shelf")
@@ -78,7 +83,7 @@ fun MyShelfScreen(
         }
         if (visible.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No visible owned devices. Adjust Shelf Settings to show devices.")
+                Text("No visible owned devices. Adjust My Shelf Settings to show devices.")
             }
         } else {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
@@ -92,7 +97,7 @@ fun MyShelfScreen(
                         HorizontalDivider(Modifier.weight(1f), thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
                     }
                     LazyVerticalGrid(
-                        columns = GridCells.Fixed(settings.shelfColumns.coerceIn(1, 5)),
+                        columns = GridCells.Fixed(settings.myShelfColumns.coerceIn(1, 5)),
                         modifier = Modifier.fillMaxWidth().heightIn(max = 1200.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -102,7 +107,7 @@ fun MyShelfScreen(
                                 device = device,
                                 vm = vm,
                                 specs = specs,
-                                displayMode = settings.shelfDisplayMode,
+                                displayMode = settings.myShelfDisplayMode,
                                 onClick = { onOpenDevice(device.id, false) },
                             )
                         }
@@ -112,7 +117,7 @@ fun MyShelfScreen(
         }
     }
 
-    if (showCollection) {
+    if (showCollection && !showMyShelfSettings) {
         AlertDialog(
             onDismissRequest = { showCollection = false },
             title = { Text("Your collection · #${owned.size}") },
