@@ -28,20 +28,20 @@ fun MyShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val allDevices by vm.devices.collectAsStateWithLifecycle()
     val devices = remember(allDevices) { allDevices.filter { it.statusEnum == DeviceStatus.OWNED } }
-    val visible = remember(settings.myMy ShelfVisibleDeviceIds, devices) {
-        if (settings.myMy ShelfVisibleDeviceIds == "*") devices.map { it.id }.toSet()
-        else settings.myMy ShelfVisibleDeviceIds.split(',').filter { it.isNotBlank() }.toSet()
+    val visible = remember(settings.myShelfVisibleDeviceIds, devices) {
+        if (settings.myShelfVisibleDeviceIds == "*") devices.map { it.id }.toSet()
+        else settings.myShelfVisibleDeviceIds.split(',').filter { it.isNotBlank() }.toSet()
     }
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let {
             runCatching { context.contentResolver.takePersistableUriPermission(it, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            vm.updateSettings { s -> s.copy(myMy ShelfBackground = "image", myMy ShelfBackgroundUri = it.toString()) }
+            vm.updateSettings { s -> s.copy(myShelfBackground = "image", myShelfBackgroundUri = it.toString()) }
         }
     }
     val musicPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let {
             runCatching { context.contentResolver.takePersistableUriPermission(it, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            vm.updateSettings { s -> s.copy(myMy ShelfMusicUri = it.toString()) }
+            vm.updateSettings { s -> s.copy(myShelfMusicUri = it.toString()) }
         }
     }
     Column(Modifier.fillMaxSize()) {
@@ -54,39 +54,39 @@ fun MyShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit) {
                 Text("Appearance", style = MaterialTheme.typography.titleMedium)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(com.pixistory.R.string.set_myMy Shelf_color), style = MaterialTheme.typography.bodyMedium)
-                        Text("Tint the myMy Shelf card using each device's own colour.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Tint My Shelf cards using each device colour.", style = MaterialTheme.typography.bodyMedium)
+                        Text("Tint the myShelf card using each device's own colour.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Switch(checked = settings.myMy ShelfMatchColor, onCheckedChange = { enabled ->
-                        vm.updateSettings { it.copy(myMy ShelfMatchColor = enabled) }
+                    Switch(checked = settings.myShelfMatchColor, onCheckedChange = { enabled ->
+                        vm.updateSettings { it.copy(myShelfMatchColor = enabled) }
                     })
                 }
 
                 HorizontalDivider()
                 Text("Background", style = MaterialTheme.typography.titleMedium)
-                Text("Choose a built-in myMy Shelf atmosphere or use your own image.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Choose a built-in My Shelf appearance or use your own image.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("midnight" to "Midnight", "ocean" to "Ocean", "forest" to "Forest", "sunset" to "Sunset", "plain" to "Plain").forEach { (key, label) ->
-                        FilterChip(selected = settings.myMy ShelfBackground == key, onClick = { vm.updateSettings { it.copy(myMy ShelfBackground = key, myMy ShelfBackgroundUri = "") } }, label = { Text(label) })
+                        FilterChip(selected = settings.myShelfBackground == key, onClick = { vm.updateSettings { it.copy(myShelfBackground = key, myShelfBackgroundUri = "") } }, label = { Text(label) })
                     }
                 }
                 OutlinedButton(onClick = { imagePicker.launch(arrayOf("image/*")) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (settings.myMy ShelfBackgroundUri.isBlank()) "Choose background image" else "Change background image")
+                    Text(if (settings.myShelfBackgroundUri.isBlank()) "Choose background image" else "Change background image")
                 }
-                if (settings.myMy ShelfBackgroundUri.isNotBlank()) {
+                if (settings.myShelfBackgroundUri.isNotBlank()) {
                     Text("Custom image selected", style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = { vm.updateSettings { it.copy(myMy ShelfBackground = "midnight", myMy ShelfBackgroundUri = "") } }) { Text("Remove custom image") }
+                    TextButton(onClick = { vm.updateSettings { it.copy(myShelfBackground = "midnight", myShelfBackgroundUri = "") } }) { Text("Remove custom image") }
                 }
 
                 HorizontalDivider()
                 Text("My Shelf music", style = MaterialTheme.typography.titleMedium)
                 Text("Choose an MP3 stored on your device. It will loop while My Shelf is open.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedButton(onClick = { musicPicker.launch(arrayOf("audio/mpeg", "audio/mp3", "audio/*")) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (settings.myMy ShelfMusicUri.isBlank()) "Choose MP3" else "Change MP3")
+                    Text(if (settings.myShelfMusicUri.isBlank()) "Choose MP3" else "Change MP3")
                 }
-                if (settings.myMy ShelfMusicUri.isNotBlank()) {
-                    Text(settings.myMy ShelfMusicUri.substringAfterLast('/').take(48), style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = { vm.updateSettings { it.copy(myMy ShelfMusicUri = "") } }) { Text("Remove music") }
+                if (settings.myShelfMusicUri.isNotBlank()) {
+                    Text(settings.myShelfMusicUri.substringAfterLast('/').take(48), style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = { vm.updateSettings { it.copy(myShelfMusicUri = "") } }) { Text("Remove music") }
                 }
 
                 HorizontalDivider()
@@ -94,25 +94,25 @@ fun MyShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit) {
                 Text("Font type", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("sans" to "Sans", "serif" to "Serif", "mono" to "Monospace", "cursive" to "Cursive").forEach { (key, label) ->
-                        FilterChip(selected = settings.myMy ShelfFont == key, onClick = { vm.updateSettings { it.copy(myMy ShelfFont = key) } }, label = { Text(label) })
+                        FilterChip(selected = settings.myShelfFont == key, onClick = { vm.updateSettings { it.copy(myShelfFont = key) } }, label = { Text(label) })
                     }
                 }
-                Text("Font size: ${settings.myMy ShelfFontSize} sp", style = MaterialTheme.typography.labelLarge)
-                Slider(value = settings.myMy ShelfFontSize.toFloat(), onValueChange = { v -> vm.updateSettings { it.copy(myMy ShelfFontSize = v.toInt()) } }, valueRange = 16f..36f, steps = 19)
+                Text("Font size: ${settings.myShelfFontSize} sp", style = MaterialTheme.typography.labelLarge)
+                Slider(value = settings.myShelfFontSize.toFloat(), onValueChange = { v -> vm.updateSettings { it.copy(myShelfFontSize = v.toInt()) } }, valueRange = 16f..36f, steps = 19)
                 Text("Font colour", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("#FFFFFFFF" to "White", "#FFFFD166" to "Gold", "#FFB8D8FF" to "Ice blue", "#FFB7F7C1" to "Mint", "#FFFFB4A2" to "Coral").forEach { (hex, label) ->
-                        FilterChip(selected = settings.myMy ShelfFontColor == hex, onClick = { vm.updateSettings { it.copy(myMy ShelfFontColor = hex) } }, label = { Text(label) })
+                        FilterChip(selected = settings.myShelfFontColor == hex, onClick = { vm.updateSettings { it.copy(myShelfFontColor = hex) } }, label = { Text(label) })
                     }
                 }
 
                 HorizontalDivider()
-                Text("Devices on the myMy Shelf", style = MaterialTheme.typography.titleMedium)
+                Text("Devices on My Shelf", style = MaterialTheme.typography.titleMedium)
                 Text("Turn individual owned devices on or off.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Show all owned devices", Modifier.weight(1f))
                     Switch(checked = visible.size == devices.size, onCheckedChange = { checked ->
-                        vm.updateSettings { it.copy(myMy ShelfVisibleDeviceIds = if (checked) "*" else "") }
+                        vm.updateSettings { it.copy(myShelfVisibleDeviceIds = if (checked) "*" else "") }
                     })
                 }
                 devices.forEach { device ->
@@ -123,38 +123,16 @@ fun MyShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit) {
                         }
                         Switch(checked = device.id in visible, onCheckedChange = { checked ->
                             val next = if (checked) visible + device.id else visible - device.id
-                            vm.updateSettings { it.copy(myMy ShelfVisibleDeviceIds = if (next.size == devices.size) "*" else next.joinToString(",")) }
+                            vm.updateSettings { it.copy(myShelfVisibleDeviceIds = if (next.size == devices.size) "*" else next.joinToString(",")) }
                         })
                     }
                 }
 
-                HorizontalDivider()
-                Text("Animation speed", style = MaterialTheme.typography.titleMedium)
-                Text("Time each device stays on screen: ${settings.myMy ShelfCycleSeconds} seconds", style = MaterialTheme.typography.bodyMedium)
-                Slider(value = settings.myMy ShelfCycleSeconds.toFloat(), onValueChange = { v -> vm.updateSettings { it.copy(myMy ShelfCycleSeconds = v.toInt()) } }, valueRange = 4f..20f, steps = 15)
-                HorizontalDivider()
-                Text("My My Shelf ending", style = MaterialTheme.typography.titleMedium)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Show My My Shelf after each animation cycle", Modifier.weight(1f))
-                    Switch(
-                        checked = settings.myMy ShelfShowMyMy Shelf,
-                        onCheckedChange = { enabled -> vm.updateSettings { it.copy(myMy ShelfShowMyMy Shelf = enabled) } },
-                    )
-                }
-                Text("My My Shelf display time: ${settings.myMy ShelfMyMy ShelfSeconds} seconds", style = MaterialTheme.typography.bodyMedium)
+                Text("My Shelf layout", style = MaterialTheme.typography.titleMedium)
+                Text("Devices per row: ${settings.myShelfColumns}", style = MaterialTheme.typography.bodyMedium)
                 Slider(
-                    value = settings.myMy ShelfMyMy ShelfSeconds.toFloat(),
-                    onValueChange = { v -> vm.updateSettings { it.copy(myMy ShelfMyMy ShelfSeconds = v.toInt()) } },
-                    valueRange = 1f..30f,
-                    steps = 28,
-                )
-
-                HorizontalDivider()
-                Text("My My Shelf layout", style = MaterialTheme.typography.titleMedium)
-                Text("Devices per row: ${settings.myMy ShelfColumns}", style = MaterialTheme.typography.bodyMedium)
-                Slider(
-                    value = settings.myMy ShelfColumns.toFloat(),
-                    onValueChange = { v -> vm.updateSettings { it.copy(myMy ShelfColumns = v.toInt()) } },
+                    value = settings.myShelfColumns.toFloat(),
+                    onValueChange = { v -> vm.updateSettings { it.copy(myShelfColumns = v.toInt()) } },
                     valueRange = 1f..5f,
                     steps = 3,
                 )
@@ -162,8 +140,8 @@ fun MyShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("year" to "By Year", "category" to "By Category", "status" to "Active / Archived").forEach { (key, label) ->
                         FilterChip(
-                            selected = settings.myMy ShelfSortMode == key,
-                            onClick = { vm.updateSettings { it.copy(myMy ShelfSortMode = key) } },
+                            selected = settings.myShelfSortMode == key,
+                            onClick = { vm.updateSettings { it.copy(myShelfSortMode = key) } },
                             label = { Text(label) },
                         )
                     }
@@ -172,8 +150,8 @@ fun MyShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("photo" to "Device photo", "emoji" to "Emoji").forEach { (key, label) ->
                         FilterChip(
-                            selected = settings.myMy ShelfDisplayMode == key,
-                            onClick = { vm.updateSettings { it.copy(myMy ShelfDisplayMode = key) } },
+                            selected = settings.myShelfDisplayMode == key,
+                            onClick = { vm.updateSettings { it.copy(myShelfDisplayMode = key) } },
                             label = { Text(label) },
                         )
                     }
@@ -184,11 +162,11 @@ fun MyShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(label, Modifier.weight(1f))
                         Checkbox(
-                            checked = key in settings.myMy ShelfSpecsVisible.split(','),
+                            checked = key in settings.myShelfSpecsVisible.split(','),
                             onCheckedChange = { checked ->
-                                val selected = settings.myMy ShelfSpecsVisible.split(',').filter { it.isNotBlank() }.toMutableSet()
+                                val selected = settings.myShelfSpecsVisible.split(',').filter { it.isNotBlank() }.toMutableSet()
                                 if (checked) selected.add(key) else selected.remove(key)
-                                vm.updateSettings { it.copy(myMy ShelfSpecsVisible = selected.joinToString(",")) }
+                                vm.updateSettings { it.copy(myShelfSpecsVisible = selected.joinToString(",")) }
                             },
                         )
                     }
