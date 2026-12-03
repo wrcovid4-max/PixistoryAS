@@ -140,6 +140,10 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
     val pager = rememberPagerState(pageCount = { devices.size })
     var playing by remember { mutableStateOf(true) }
     var showMyShelf by remember { mutableStateOf(false) }
+    BackHandler(enabled = showMyShelf) {
+        showMyShelf = false
+        scope.launch { pager.scrollToPage(0) }
+    }
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     var tiltX by remember { mutableFloatStateOf(0f) }
     var tiltY by remember { mutableFloatStateOf(0f) }
@@ -352,7 +356,6 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
                 MyShelfScreen(
                     vm = vm,
                     onOpenDevice = { id, story -> showMyShelf = false; onOpenDevice(id, story) },
-                    onOpenSettings = { showMyShelf = false; onClose(); onOpenSettings() },
                     onClose = { showMyShelf = false; scope.launch { pager.scrollToPage(0) } },
                 )
             }
