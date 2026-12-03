@@ -201,13 +201,17 @@ private fun ShelfDeviceTile(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (tint) runCatching { Color(android.graphics.Color.parseColor(device.colorHex)) }.getOrDefault(MaterialTheme.colorScheme.surfaceVariant) else MaterialTheme.colorScheme.surfaceVariant,
+            containerColor = if (tint) {
+                runCatching { Color(android.graphics.Color.parseColor(device.colorHex)).copy(alpha = 0.18f) }
+                    .getOrDefault(Color.Transparent)
+            } else Color.Transparent,
         ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(
                 Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .background(Color.Transparent),
                 contentAlignment = Alignment.Center,
             ) {
                 if (displayMode == "emoji") {
