@@ -91,7 +91,7 @@ private const val FACE_OWNERSHIP = 4
  * On a half-folded Pixel Fold (tabletop posture) the clock and card sit above the hinge and the controls below.
  */
 @Composable
-fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolean) -> Unit, onClose: () -> Unit) {
+fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolean) -> Unit, onClose: () -> Unit, onOpenSettings: () -> Unit) {
     BackHandler(onBack = onClose)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -136,6 +136,7 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
     }
     val pager = rememberPagerState(pageCount = { devices.size })
     var playing by remember { mutableStateOf(true) }
+    var showMyShelf by remember { mutableStateOf(false) }
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     var tiltX by remember { mutableFloatStateOf(0f) }
     var tiltY by remember { mutableFloatStateOf(0f) }
@@ -161,7 +162,7 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
     // Each device: show it, animate into one random face for a few seconds, then move on to the next device.
     // The thin bar under the clock counts the cycle down. Keyed on the *settled* page, so a scroll that is
     // still moving is never cancelled half way.
-    LaunchedEffect(pager.settledPage, playing, devices.size) {
+    LaunchedEffect(pager.settledPage, playing, devices.size, settings.shelfShowMyShelf, settings.shelfMyShelfSeconds) {
         face = FACE_SUMMARY
         progress.snapTo(0f)
         if (devices.isEmpty()) return@LaunchedEffect
@@ -182,7 +183,14 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
             }
             delay((cycleMs - 1600).toLong())
         }
-        if (playing && devices.size > 1) pager.animateScrollToPage((pager.settledPage + 1) % devices.size)
+        if (playing && settings.shelfShowMyShelf && pager.settledPage == devices.lastIndex) {
+            showMyShelf = true
+            delay(settings.shelfMyShelfSeconds.coerceIn(1, 30) * 1000L)
+            showMyShelf = false
+            pager.scrollToPage(0)
+        } else if (playing && devices.size > 1) {
+            pager.animateScrollToPage((pager.settledPage + 1) % devices.size)
+        }
     }
     DisposableEffect(Unit) {
         val window = context.findActivity()?.window
@@ -321,6 +329,16 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
                 shelf()
                 Spacer(Modifier.height(12.dp))
                 controls()
+            }
+        }
+        if (showMyShelf) {
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                MyShelfScreen(
+                    vm = vm,
+                    onOpenDevice = { id, story -> showMyShelf = false; onOpenDevice(id, story) },
+                    onOpenSettings = { showMyShelf = false; onClose(); onOpenSettings() },
+                    onClose = { showMyShelf = false; scope.launch { pager.scrollToPage(0) } },
+                )
             }
         }
         if (openAnim.value > 0f) {

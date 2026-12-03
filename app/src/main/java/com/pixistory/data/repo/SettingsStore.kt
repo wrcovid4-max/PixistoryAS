@@ -26,6 +26,13 @@ data class AppSettings(
     /** "*" means every owned device; otherwise a comma-separated list of visible device IDs. */
     val shelfVisibleDeviceIds: String = "*",
     val shelfCycleSeconds: Int = 8,
+    /** My Shelf ending screen and its display preferences. */
+    val shelfShowMyShelf: Boolean = true,
+    val shelfMyShelfSeconds: Int = 5,
+    val shelfColumns: Int = 3,
+    val shelfSortMode: String = "year",
+    val shelfDisplayMode: String = "photo",
+    val shelfSpecsVisible: String = "model,storage,ram,year",
     val notifDrops: Boolean = false,
     val notifDevices: Boolean = false,
     val notifLeaks: Boolean = false,
@@ -75,6 +82,12 @@ class SettingsStore(context: Context) {
             shelfFontColor = prefs.getString("shelfFontColor", d.shelfFontColor) ?: d.shelfFontColor,
             shelfVisibleDeviceIds = prefs.getString("shelfVisibleDeviceIds", d.shelfVisibleDeviceIds) ?: d.shelfVisibleDeviceIds,
             shelfCycleSeconds = prefs.getInt("shelfCycleSeconds", d.shelfCycleSeconds),
+            shelfShowMyShelf = prefs.getBoolean("shelfShowMyShelf", d.shelfShowMyShelf),
+            shelfMyShelfSeconds = prefs.getInt("shelfMyShelfSeconds", d.shelfMyShelfSeconds),
+            shelfColumns = prefs.getInt("shelfColumns", d.shelfColumns),
+            shelfSortMode = prefs.getString("shelfSortMode", d.shelfSortMode) ?: d.shelfSortMode,
+            shelfDisplayMode = prefs.getString("shelfDisplayMode", d.shelfDisplayMode) ?: d.shelfDisplayMode,
+            shelfSpecsVisible = prefs.getString("shelfSpecsVisible", d.shelfSpecsVisible) ?: d.shelfSpecsVisible,
             notifDrops = prefs.getBoolean("notifDrops", false),
             notifDevices = prefs.getBoolean("notifDevices", false),
             notifLeaks = prefs.getBoolean("notifLeaks", false),
@@ -109,6 +122,12 @@ class SettingsStore(context: Context) {
             .putString("shelfFontColor", s.shelfFontColor)
             .putString("shelfVisibleDeviceIds", s.shelfVisibleDeviceIds)
             .putInt("shelfCycleSeconds", s.shelfCycleSeconds)
+            .putBoolean("shelfShowMyShelf", s.shelfShowMyShelf)
+            .putInt("shelfMyShelfSeconds", s.shelfMyShelfSeconds)
+            .putInt("shelfColumns", s.shelfColumns)
+            .putString("shelfSortMode", s.shelfSortMode)
+            .putString("shelfDisplayMode", s.shelfDisplayMode)
+            .putString("shelfSpecsVisible", s.shelfSpecsVisible)
             .putBoolean("notifDrops", s.notifDrops)
             .putBoolean("notifDevices", s.notifDevices)
             .putBoolean("notifLeaks", s.notifLeaks)

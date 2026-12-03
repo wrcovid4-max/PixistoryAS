@@ -150,6 +150,7 @@ fun PixistoryRoot(container: AppContainer, pendingAction: String?, onActionConsu
                 vm, fold,
                 onOpenDevice = { id, story -> selectedId = id; focusStory = story; tabName = MainTab.DEVICES.name; shelfOpen = false },
                 onClose = { shelfOpen = false },
+                onOpenSettings = { shelfOpen = false; shelfSettingsOpen = true },
             )
         }
         if (aboutOpen) AboutScreen { aboutOpen = false }

@@ -71,6 +71,12 @@ fun DeviceEditorScreen(
             if (rel != null) d = d.copy(photoPath = rel)
         }
     }
+    val cameraPicker = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap ->
+        if (bitmap != null) scope.launch {
+            val rel = withContext(Dispatchers.IO) { vm.container.files.savePhoto(bitmap, d.id) }
+            if (rel != null) d = d.copy(photoPath = rel)
+        }
+    }
     val docPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.addDocument(d.id, uri)
     }
@@ -112,6 +118,9 @@ fun DeviceEditorScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
                             Icon(Icons.Filled.PhotoCamera, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.pick_photo))
+                        }
+                        OutlinedButton(onClick = { cameraPicker.launch(null) }) {
+                            Icon(Icons.Filled.PhotoCamera, null); Spacer(Modifier.width(8.dp)); Text("Take photo")
                         }
                         if (isNew) OutlinedButton(onClick = { catalogOpen = true }) {
                             Icon(Icons.Filled.Search, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.pick_catalog))
