@@ -50,6 +50,32 @@ fun MyShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Column(Modifier.fillMaxWidth().widthIn(max = 640.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("Customization", style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Sync Customization", style = MaterialTheme.typography.bodyLarge)
+                        Text("Keep My Shelf and Animated Shelf appearance settings identical.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(
+                        checked = settings.syncShelfCustomization,
+                        onCheckedChange = { enabled ->
+                            vm.updateSettings { s ->
+                                if (enabled) s.copy(
+                                    syncShelfCustomization = true,
+                                    shelfMatchColor = s.myShelfMatchColor,
+                                    shelfBackground = s.myShelfBackground,
+                                    shelfBackgroundUri = s.myShelfBackgroundUri,
+                                    shelfMusicUri = s.myShelfMusicUri,
+                                    shelfFont = s.myShelfFont,
+                                    shelfFontSize = s.myShelfFontSize,
+                                    shelfFontColor = s.myShelfFontColor,
+                                    shelfVisibleDeviceIds = s.myShelfVisibleDeviceIds,
+                                ) else s.copy(syncShelfCustomization = false)
+                            }
+                        },
+                    )
+                }
+                HorizontalDivider()
                 Text("Appearance", style = MaterialTheme.typography.titleMedium)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
