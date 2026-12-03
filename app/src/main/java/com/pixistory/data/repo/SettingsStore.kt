@@ -39,7 +39,7 @@ data class AppSettings(
     val myShelfMusicUri: String = "",
     val myShelfFont: String = "sans",
     val myShelfFontSize: Int = 24,
-    val myShelfFontColor: String = "#FF202124",
+    val myShelfFontColor: String = "#FFFFFFFF",
     val myShelfVisibleDeviceIds: String = "*",
     val myShelfColumns: Int = 3,
     val myShelfSortMode: String = "year",
