@@ -23,6 +23,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -50,6 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -294,7 +297,20 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
             }
         }
         val shelf: @Composable () -> Unit = {
-            ShelfRow(devices, pager.currentPage, glow, vm) { i -> scope.launch { pager.animateScrollToPage(i) } }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f)) {
+                    ShelfRow(devices, pager.currentPage, glow, vm) { i -> scope.launch { pager.animateScrollToPage(i) } }
+                }
+                IconButton(
+                    onClick = { showMyShelf = true },
+                    modifier = Modifier.size(52.dp),
+                ) {
+                    GoogleGLogo(Modifier.size(32.dp))
+                }
+            }
         }
         val controls: @Composable () -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -535,6 +551,27 @@ private fun ShelfRow(devices: List<DeviceEntity>, selected: Int, glow: Color, vm
                 .height(5.dp)
                 .clip(RoundedCornerShape(3.dp))
                 .background(Brush.horizontalGradient(listOf(Color.Transparent, glow.copy(alpha = 0.9f), Color.Transparent))),
+        )
+    }
+}
+
+@Composable
+private fun GoogleGLogo(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val stroke = Stroke(width = size.minDimension * 0.19f, cap = StrokeCap.Round)
+        val inset = stroke.width / 2f
+        val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke.width, size.height - stroke.width)
+        val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
+        drawArc(Color(0xFFEA4335), -45f, 90f, false, topLeft, arcSize, style = stroke)
+        drawArc(Color(0xFFFBBC05), 45f, 90f, false, topLeft, arcSize, style = stroke)
+        drawArc(Color(0xFF34A853), 135f, 90f, false, topLeft, arcSize, style = stroke)
+        drawArc(Color(0xFF4285F4), 225f, 90f, false, topLeft, arcSize, style = stroke)
+        drawLine(
+            color = Color(0xFF4285F4),
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.50f, size.height * 0.50f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.96f, size.height * 0.50f),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Butt,
         )
     }
 }
