@@ -136,7 +136,6 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
     }
     val pager = rememberPagerState(pageCount = { devices.size })
     var playing by remember { mutableStateOf(true) }
-    var showMyShelf by remember { mutableStateOf(false) }
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     var tiltX by remember { mutableFloatStateOf(0f) }
     var tiltY by remember { mutableFloatStateOf(0f) }
@@ -162,7 +161,7 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
     // Each device: show it, animate into one random face for a few seconds, then move on to the next device.
     // The thin bar under the clock counts the cycle down. Keyed on the *settled* page, so a scroll that is
     // still moving is never cancelled half way.
-    LaunchedEffect(pager.settledPage, playing, devices.size, settings.shelfShowMyShelf, settings.shelfMyShelfSeconds) {
+    LaunchedEffect(pager.settledPage, playing, devices.size) {
         face = FACE_SUMMARY
         progress.snapTo(0f)
         if (devices.isEmpty()) return@LaunchedEffect
@@ -183,12 +182,7 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
             }
             delay((cycleMs - 1600).toLong())
         }
-        if (playing && settings.shelfShowMyShelf && pager.settledPage == devices.lastIndex) {
-            showMyShelf = true
-            delay(settings.shelfMyShelfSeconds.coerceIn(1, 30) * 1000L)
-            showMyShelf = false
-            pager.scrollToPage(0)
-        } else if (playing && devices.size > 1) {
+        if (playing && devices.size > 1) {
             pager.animateScrollToPage((pager.settledPage + 1) % devices.size)
         }
     }
@@ -296,6 +290,53 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
         val shelf: @Composable () -> Unit = {
             ShelfRow(devices, pager.currentPage, glow, vm) { i -> scope.launch { pager.animateScrollToPage(i) } }
         }
+        val myShelfInline: @Composable () -> Unit = {
+            Column(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("My Shelf", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.width(8.dp))
+                    Text("#${devices.size}", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(
+                        onClick = onOpenSettings,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    ) { Text("Settings", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp) }
+                }
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    itemsIndexed(devices) { _, device ->
+                        Column(
+                            Modifier.width(76.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.White.copy(alpha = 0.09f))
+                                .clickable { openingStory = false; openingId = device.id }
+                                .padding(7.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            DeviceAvatar(device, vm.container.files, 48.dp)
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                device.name.ifBlank { device.model },
+                                color = Color.White,
+                                fontSize = 10.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
+            }
+        }
         val controls: @Composable () -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 RoundButton(Icons.AutoMirrored.Filled.NavigateBefore, stringResource(R.string.shelf_prev)) {
@@ -316,6 +357,7 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
                 }
                 Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly) {
                     shelf()
+                    myShelfInline()
                     controls()
                 }
             }
@@ -327,18 +369,9 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
                 clock()
                 pagerBlock(Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp))
                 shelf()
-                Spacer(Modifier.height(12.dp))
+                myShelfInline()
+                Spacer(Modifier.height(8.dp))
                 controls()
-            }
-        }
-        if (showMyShelf) {
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                MyShelfScreen(
-                    vm = vm,
-                    onOpenDevice = { id, story -> showMyShelf = false; onOpenDevice(id, story) },
-                    onOpenSettings = { showMyShelf = false; onClose(); onOpenSettings() },
-                    onClose = { showMyShelf = false; scope.launch { pager.scrollToPage(0) } },
-                )
             }
         }
         if (openAnim.value > 0f) {
