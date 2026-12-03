@@ -23,6 +23,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -50,6 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -136,6 +139,7 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
     }
     val pager = rememberPagerState(pageCount = { devices.size })
     var playing by remember { mutableStateOf(true) }
+    var showMyShelf by remember { mutableStateOf(false) }
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     var tiltX by remember { mutableFloatStateOf(0f) }
     var tiltY by remember { mutableFloatStateOf(0f) }
@@ -161,7 +165,7 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
     // Each device: show it, animate into one random face for a few seconds, then move on to the next device.
     // The thin bar under the clock counts the cycle down. Keyed on the *settled* page, so a scroll that is
     // still moving is never cancelled half way.
-    LaunchedEffect(pager.settledPage, playing, devices.size) {
+    LaunchedEffect(pager.settledPage, playing, devices.size, settings.shelfShowMyShelf, settings.shelfMyShelfSeconds) {
         face = FACE_SUMMARY
         progress.snapTo(0f)
         if (devices.isEmpty()) return@LaunchedEffect
@@ -182,7 +186,12 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
             }
             delay((cycleMs - 1600).toLong())
         }
-        if (playing && devices.size > 1) {
+        if (playing && settings.shelfShowMyShelf && pager.settledPage == devices.lastIndex) {
+            showMyShelf = true
+            delay(settings.shelfMyShelfSeconds.coerceIn(1, 30) * 1000L)
+            showMyShelf = false
+            pager.scrollToPage(0)
+        } else if (playing && devices.size > 1) {
             pager.animateScrollToPage((pager.settledPage + 1) % devices.size)
         }
     }
@@ -288,52 +297,18 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
             }
         }
         val shelf: @Composable () -> Unit = {
-            ShelfRow(devices, pager.currentPage, glow, vm) { i -> scope.launch { pager.animateScrollToPage(i) } }
-        }
-        val myShelfInline: @Composable () -> Unit = {
-            Column(
-                Modifier.fillMaxWidth().padding(top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("My Shelf", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.width(8.dp))
-                    Text("#${devices.size}", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
-                    Spacer(Modifier.weight(1f))
-                    TextButton(
-                        onClick = onOpenSettings,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                    ) { Text("Settings", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp) }
+                Box(Modifier.weight(1f)) {
+                    ShelfRow(devices, pager.currentPage, glow, vm) { i -> scope.launch { pager.animateScrollToPage(i) } }
                 }
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                IconButton(
+                    onClick = { showMyShelf = true },
+                    modifier = Modifier.size(52.dp),
                 ) {
-                    itemsIndexed(devices) { _, device ->
-                        Column(
-                            Modifier.width(76.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White.copy(alpha = 0.09f))
-                                .clickable { openingStory = false; openingId = device.id }
-                                .padding(7.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            DeviceAvatar(device, vm.container.files, 48.dp)
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                device.name.ifBlank { device.model },
-                                color = Color.White,
-                                fontSize = 10.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                    }
+                    GoogleGLogo(Modifier.size(32.dp))
                 }
             }
         }
@@ -357,7 +332,6 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
                 }
                 Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly) {
                     shelf()
-                    myShelfInline()
                     controls()
                 }
             }
@@ -369,9 +343,18 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
                 clock()
                 pagerBlock(Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp))
                 shelf()
-                myShelfInline()
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(12.dp))
                 controls()
+            }
+        }
+        if (showMyShelf) {
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                MyShelfScreen(
+                    vm = vm,
+                    onOpenDevice = { id, story -> showMyShelf = false; onOpenDevice(id, story) },
+                    onOpenSettings = { showMyShelf = false; onClose(); onOpenSettings() },
+                    onClose = { showMyShelf = false; scope.launch { pager.scrollToPage(0) } },
+                )
             }
         }
         if (openAnim.value > 0f) {
@@ -568,6 +551,27 @@ private fun ShelfRow(devices: List<DeviceEntity>, selected: Int, glow: Color, vm
                 .height(5.dp)
                 .clip(RoundedCornerShape(3.dp))
                 .background(Brush.horizontalGradient(listOf(Color.Transparent, glow.copy(alpha = 0.9f), Color.Transparent))),
+        )
+    }
+}
+
+@Composable
+private fun GoogleGLogo(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val stroke = Stroke(width = size.minDimension * 0.19f, cap = StrokeCap.Round)
+        val inset = stroke.width / 2f
+        val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke.width, size.height - stroke.width)
+        val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
+        drawArc(Color(0xFFEA4335), -45f, 90f, false, topLeft, arcSize, style = stroke)
+        drawArc(Color(0xFFFBBC05), 45f, 90f, false, topLeft, arcSize, style = stroke)
+        drawArc(Color(0xFF34A853), 135f, 90f, false, topLeft, arcSize, style = stroke)
+        drawArc(Color(0xFF4285F4), 225f, 90f, false, topLeft, arcSize, style = stroke)
+        drawLine(
+            color = Color(0xFF4285F4),
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.50f, size.height * 0.50f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.96f, size.height * 0.50f),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Butt,
         )
     }
 }
