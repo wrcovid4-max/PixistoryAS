@@ -33,6 +33,7 @@ data class AppSettings(
     val shelfSortMode: String = "year",
     val shelfDisplayMode: String = "photo",
     val shelfSpecsVisible: String = "model,storage,ram,year",
+    val syncShelfCustomization: Boolean = true,
     val myShelfMatchColor: Boolean = true,
     val myShelfBackground: String = "midnight",
     val myShelfBackgroundUri: String = "",
@@ -70,7 +71,52 @@ class SettingsStore(context: Context) {
 
     @Synchronized
     fun update(block: (AppSettings) -> AppSettings) {
-        val next = block(_state.value)
+        val previous = _state.value
+        var next = block(previous)
+        if (next.syncShelfCustomization) {
+            val animatedChanged =
+                previous.shelfMatchColor != next.shelfMatchColor ||
+                previous.shelfBackground != next.shelfBackground ||
+                previous.shelfBackgroundUri != next.shelfBackgroundUri ||
+                previous.shelfMusicUri != next.shelfMusicUri ||
+                previous.shelfFont != next.shelfFont ||
+                previous.shelfFontSize != next.shelfFontSize ||
+                previous.shelfFontColor != next.shelfFontColor ||
+                previous.shelfVisibleDeviceIds != next.shelfVisibleDeviceIds
+            val myShelfChanged =
+                previous.myShelfMatchColor != next.myShelfMatchColor ||
+                previous.myShelfBackground != next.myShelfBackground ||
+                previous.myShelfBackgroundUri != next.myShelfBackgroundUri ||
+                previous.myShelfMusicUri != next.myShelfMusicUri ||
+                previous.myShelfFont != next.myShelfFont ||
+                previous.myShelfFontSize != next.myShelfFontSize ||
+                previous.myShelfFontColor != next.myShelfFontColor ||
+                previous.myShelfVisibleDeviceIds != next.myShelfVisibleDeviceIds
+
+            if (animatedChanged && !myShelfChanged) {
+                next = next.copy(
+                    myShelfMatchColor = next.shelfMatchColor,
+                    myShelfBackground = next.shelfBackground,
+                    myShelfBackgroundUri = next.shelfBackgroundUri,
+                    myShelfMusicUri = next.shelfMusicUri,
+                    myShelfFont = next.shelfFont,
+                    myShelfFontSize = next.shelfFontSize,
+                    myShelfFontColor = next.shelfFontColor,
+                    myShelfVisibleDeviceIds = next.shelfVisibleDeviceIds,
+                )
+            } else if (myShelfChanged && !animatedChanged) {
+                next = next.copy(
+                    shelfMatchColor = next.myShelfMatchColor,
+                    shelfBackground = next.myShelfBackground,
+                    shelfBackgroundUri = next.myShelfBackgroundUri,
+                    shelfMusicUri = next.myShelfMusicUri,
+                    shelfFont = next.myShelfFont,
+                    shelfFontSize = next.myShelfFontSize,
+                    shelfFontColor = next.myShelfFontColor,
+                    shelfVisibleDeviceIds = next.myShelfVisibleDeviceIds,
+                )
+            }
+        }
         _state.value = next
         save(next)
     }
@@ -100,14 +146,15 @@ class SettingsStore(context: Context) {
             shelfSortMode = prefs.getString("shelfSortMode", d.shelfSortMode) ?: d.shelfSortMode,
             shelfDisplayMode = prefs.getString("shelfDisplayMode", d.shelfDisplayMode) ?: d.shelfDisplayMode,
             shelfSpecsVisible = prefs.getString("shelfSpecsVisible", d.shelfSpecsVisible) ?: d.shelfSpecsVisible,
-            myShelfMatchColor = prefs.getBoolean("myShelfMatchColor", d.myShelfMatchColor),
-            myShelfBackground = prefs.getString("myShelfBackground", d.myShelfBackground) ?: d.myShelfBackground,
-            myShelfBackgroundUri = prefs.getString("myShelfBackgroundUri", "") ?: "",
-            myShelfMusicUri = prefs.getString("myShelfMusicUri", "") ?: "",
-            myShelfFont = prefs.getString("myShelfFont", d.myShelfFont) ?: d.myShelfFont,
-            myShelfFontSize = prefs.getInt("myShelfFontSize", d.myShelfFontSize),
-            myShelfFontColor = prefs.getString("myShelfFontColor", d.myShelfFontColor) ?: d.myShelfFontColor,
-            myShelfVisibleDeviceIds = prefs.getString("myShelfVisibleDeviceIds", d.myShelfVisibleDeviceIds) ?: d.myShelfVisibleDeviceIds,
+            syncShelfCustomization = prefs.getBoolean("syncShelfCustomization", true),
+            myShelfMatchColor = prefs.getBoolean("myShelfMatchColor", prefs.getBoolean("shelfMatchColor", d.myShelfMatchColor)),
+            myShelfBackground = prefs.getString("myShelfBackground", prefs.getString("shelfBackground", d.myShelfBackground)) ?: d.myShelfBackground,
+            myShelfBackgroundUri = prefs.getString("myShelfBackgroundUri", prefs.getString("shelfBackgroundUri", "")) ?: "",
+            myShelfMusicUri = prefs.getString("myShelfMusicUri", prefs.getString("shelfMusicUri", "")) ?: "",
+            myShelfFont = prefs.getString("myShelfFont", prefs.getString("shelfFont", d.myShelfFont)) ?: d.myShelfFont,
+            myShelfFontSize = prefs.getInt("myShelfFontSize", prefs.getInt("shelfFontSize", d.myShelfFontSize)),
+            myShelfFontColor = prefs.getString("myShelfFontColor", prefs.getString("shelfFontColor", d.myShelfFontColor)) ?: d.myShelfFontColor,
+            myShelfVisibleDeviceIds = prefs.getString("myShelfVisibleDeviceIds", prefs.getString("shelfVisibleDeviceIds", d.myShelfVisibleDeviceIds)) ?: d.myShelfVisibleDeviceIds,
             myShelfColumns = prefs.getInt("myShelfColumns", d.myShelfColumns),
             myShelfSortMode = prefs.getString("myShelfSortMode", d.myShelfSortMode) ?: d.myShelfSortMode,
             myShelfDisplayMode = prefs.getString("myShelfDisplayMode", d.myShelfDisplayMode) ?: d.myShelfDisplayMode,
@@ -152,6 +199,7 @@ class SettingsStore(context: Context) {
             .putString("shelfSortMode", s.shelfSortMode)
             .putString("shelfDisplayMode", s.shelfDisplayMode)
             .putString("shelfSpecsVisible", s.shelfSpecsVisible)
+            .putBoolean("syncShelfCustomization", s.syncShelfCustomization)
             .putBoolean("myShelfMatchColor", s.myShelfMatchColor)
             .putString("myShelfBackground", s.myShelfBackground)
             .putString("myShelfBackgroundUri", s.myShelfBackgroundUri)
