@@ -91,7 +91,7 @@ private const val FACE_OWNERSHIP = 4
  * On a half-folded Pixel Fold (tabletop posture) the clock and card sit above the hinge and the controls below.
  */
 @Composable
-fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolean) -> Unit, onClose: () -> Unit) {
+fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolean) -> Unit, onClose: () -> Unit, onOpenSettings: () -> Unit) {
     BackHandler(onBack = onClose)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -336,7 +336,7 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
                 MyShelfScreen(
                     vm = vm,
                     onOpenDevice = { id, story -> showMyShelf = false; onOpenDevice(id, story) },
-                    onOpenSettings = { showMyShelf = false; onClose() },
+                    onOpenSettings = { showMyShelf = false; onClose(); onOpenSettings() },
                     onClose = { showMyShelf = false; scope.launch { pager.scrollToPage(0) } },
                 )
             }
