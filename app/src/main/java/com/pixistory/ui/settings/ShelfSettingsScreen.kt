@@ -132,6 +132,68 @@ fun ShelfSettingsScreen(vm: AppViewModel, onClose: () -> Unit, onStartShelf: () 
                 Text("Animation speed", style = MaterialTheme.typography.titleMedium)
                 Text("Time each device stays on screen: ${settings.shelfCycleSeconds} seconds", style = MaterialTheme.typography.bodyMedium)
                 Slider(value = settings.shelfCycleSeconds.toFloat(), onValueChange = { v -> vm.updateSettings { it.copy(shelfCycleSeconds = v.toInt()) } }, valueRange = 4f..20f, steps = 15)
+                HorizontalDivider()
+                Text("My Shelf ending", style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Show My Shelf after each animation cycle", Modifier.weight(1f))
+                    Switch(
+                        checked = settings.shelfShowMyShelf,
+                        onCheckedChange = { enabled -> vm.updateSettings { it.copy(shelfShowMyShelf = enabled) } },
+                    )
+                }
+                Text("My Shelf display time: ${settings.shelfMyShelfSeconds} seconds", style = MaterialTheme.typography.bodyMedium)
+                Slider(
+                    value = settings.shelfMyShelfSeconds.toFloat(),
+                    onValueChange = { v -> vm.updateSettings { it.copy(shelfMyShelfSeconds = v.toInt()) } },
+                    valueRange = 1f..30f,
+                    steps = 28,
+                )
+
+                HorizontalDivider()
+                Text("My Shelf layout", style = MaterialTheme.typography.titleMedium)
+                Text("Devices per row: ${settings.shelfColumns}", style = MaterialTheme.typography.bodyMedium)
+                Slider(
+                    value = settings.shelfColumns.toFloat(),
+                    onValueChange = { v -> vm.updateSettings { it.copy(shelfColumns = v.toInt()) } },
+                    valueRange = 1f..5f,
+                    steps = 3,
+                )
+                Text("Organize collection", style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("year" to "By Year", "category" to "By Category", "status" to "Active / Archived").forEach { (key, label) ->
+                        FilterChip(
+                            selected = settings.shelfSortMode == key,
+                            onClick = { vm.updateSettings { it.copy(shelfSortMode = key) } },
+                            label = { Text(label) },
+                        )
+                    }
+                }
+                Text("Device image style", style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("photo" to "Device photo", "emoji" to "Emoji").forEach { (key, label) ->
+                        FilterChip(
+                            selected = settings.shelfDisplayMode == key,
+                            onClick = { vm.updateSettings { it.copy(shelfDisplayMode = key) } },
+                            label = { Text(label) },
+                        )
+                    }
+                }
+                Text("Specifications shown on cards", style = MaterialTheme.typography.labelLarge)
+                val specOptions = listOf("model" to "Model", "storage" to "Storage", "ram" to "RAM", "year" to "Acquisition year")
+                specOptions.forEach { (key, label) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(label, Modifier.weight(1f))
+                        Checkbox(
+                            checked = key in settings.shelfSpecsVisible.split(','),
+                            onCheckedChange = { checked ->
+                                val selected = settings.shelfSpecsVisible.split(',').filter { it.isNotBlank() }.toMutableSet()
+                                if (checked) selected.add(key) else selected.remove(key)
+                                vm.updateSettings { it.copy(shelfSpecsVisible = selected.joinToString(",")) }
+                            },
+                        )
+                    }
+                }
+
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(onClick = onClose, modifier = Modifier.weight(1f)) { Text("Done") }
                     Button(onClick = onStartShelf, modifier = Modifier.weight(1f)) { Text("Start Shelf") }
