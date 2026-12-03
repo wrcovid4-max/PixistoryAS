@@ -37,9 +37,12 @@ fun MyShelfScreen(
     val all by vm.devices.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val owned = remember(all) { all.filter { it.statusEnum == DeviceStatus.OWNED } }
-    val visible = remember(owned, settings.shelfVisibleDeviceIds) {
-        if (settings.shelfVisibleDeviceIds == "*") owned
-        else owned.filter { it.id in settings.shelfVisibleDeviceIds.split(',') }
+    val shelfDevices = remember(all, settings.shelfSortMode) {
+        if (settings.shelfSortMode == "status") all.filter { it.statusEnum != DeviceStatus.WISHLIST } else owned
+    }
+    val visible = remember(shelfDevices, settings.shelfVisibleDeviceIds) {
+        if (settings.shelfVisibleDeviceIds == "*") shelfDevices
+        else shelfDevices.filter { it.id in settings.shelfVisibleDeviceIds.split(',') }
     }
     var showCollection by remember { mutableStateOf(false) }
     val specs = remember(settings.shelfSpecsVisible) { settings.shelfSpecsVisible.split(',').toSet() }
