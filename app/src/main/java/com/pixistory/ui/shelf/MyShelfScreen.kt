@@ -1,5 +1,9 @@
 package com.pixistory.ui.shelf
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -55,6 +59,9 @@ fun MyShelfScreen(
     val shelfTextColor = remember(settings.myShelfFontColor) {
         runCatching { Color(android.graphics.Color.parseColor(settings.myShelfFontColor)) }.getOrDefault(Color.White)
     }
+    val customBackground = remember(settings.myShelfBackgroundUri) {
+        runCatching { settings.myShelfBackgroundUri.takeIf { it.isNotBlank() }?.let { uri -> context.contentResolver.openInputStream(Uri.parse(uri))?.use { BitmapFactory.decodeStream(it) } } }.getOrNull()
+    }
     val backgroundColor = when (settings.myShelfBackground) {
         "ocean" -> Color(0xFF075985)
         "forest" -> Color(0xFF14532D)
@@ -99,7 +106,9 @@ fun MyShelfScreen(
 
     if (showMyShelfSettings) {
         MyShelfSettingsScreen(vm = vm, onClose = { showMyShelfSettings = false })
-    } else Column(Modifier.fillMaxSize().background(backgroundColor)) {
+    } else Box(Modifier.fillMaxSize().background(backgroundColor)) {
+        if (customBackground != null) Image(customBackground.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -152,6 +161,7 @@ fun MyShelfScreen(
                     }
                 }
             }
+        }
         }
     }
 
