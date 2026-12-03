@@ -33,6 +33,18 @@ data class AppSettings(
     val shelfSortMode: String = "year",
     val shelfDisplayMode: String = "photo",
     val shelfSpecsVisible: String = "model,storage,ram,year",
+    val myShelfMatchColor: Boolean = true,
+    val myShelfBackground: String = "midnight",
+    val myShelfBackgroundUri: String = "",
+    val myShelfMusicUri: String = "",
+    val myShelfFont: String = "sans",
+    val myShelfFontSize: Int = 24,
+    val myShelfFontColor: String = "#FF202124",
+    val myShelfVisibleDeviceIds: String = "*",
+    val myShelfColumns: Int = 3,
+    val myShelfSortMode: String = "year",
+    val myShelfDisplayMode: String = "photo",
+    val myShelfSpecsVisible: String = "model,storage,ram,year",
     val notifDrops: Boolean = false,
     val notifDevices: Boolean = false,
     val notifLeaks: Boolean = false,
@@ -88,6 +100,18 @@ class SettingsStore(context: Context) {
             shelfSortMode = prefs.getString("shelfSortMode", d.shelfSortMode) ?: d.shelfSortMode,
             shelfDisplayMode = prefs.getString("shelfDisplayMode", d.shelfDisplayMode) ?: d.shelfDisplayMode,
             shelfSpecsVisible = prefs.getString("shelfSpecsVisible", d.shelfSpecsVisible) ?: d.shelfSpecsVisible,
+            myShelfMatchColor = prefs.getBoolean("myShelfMatchColor", d.myShelfMatchColor),
+            myShelfBackground = prefs.getString("myShelfBackground", d.myShelfBackground) ?: d.myShelfBackground,
+            myShelfBackgroundUri = prefs.getString("myShelfBackgroundUri", "") ?: "",
+            myShelfMusicUri = prefs.getString("myShelfMusicUri", "") ?: "",
+            myShelfFont = prefs.getString("myShelfFont", d.myShelfFont) ?: d.myShelfFont,
+            myShelfFontSize = prefs.getInt("myShelfFontSize", d.myShelfFontSize),
+            myShelfFontColor = prefs.getString("myShelfFontColor", d.myShelfFontColor) ?: d.myShelfFontColor,
+            myShelfVisibleDeviceIds = prefs.getString("myShelfVisibleDeviceIds", d.myShelfVisibleDeviceIds) ?: d.myShelfVisibleDeviceIds,
+            myShelfColumns = prefs.getInt("myShelfColumns", d.myShelfColumns),
+            myShelfSortMode = prefs.getString("myShelfSortMode", d.myShelfSortMode) ?: d.myShelfSortMode,
+            myShelfDisplayMode = prefs.getString("myShelfDisplayMode", d.myShelfDisplayMode) ?: d.myShelfDisplayMode,
+            myShelfSpecsVisible = prefs.getString("myShelfSpecsVisible", d.myShelfSpecsVisible) ?: d.myShelfSpecsVisible,
             notifDrops = prefs.getBoolean("notifDrops", false),
             notifDevices = prefs.getBoolean("notifDevices", false),
             notifLeaks = prefs.getBoolean("notifLeaks", false),
@@ -128,6 +152,18 @@ class SettingsStore(context: Context) {
             .putString("shelfSortMode", s.shelfSortMode)
             .putString("shelfDisplayMode", s.shelfDisplayMode)
             .putString("shelfSpecsVisible", s.shelfSpecsVisible)
+            .putBoolean("myShelfMatchColor", s.myShelfMatchColor)
+            .putString("myShelfBackground", s.myShelfBackground)
+            .putString("myShelfBackgroundUri", s.myShelfBackgroundUri)
+            .putString("myShelfMusicUri", s.myShelfMusicUri)
+            .putString("myShelfFont", s.myShelfFont)
+            .putInt("myShelfFontSize", s.myShelfFontSize)
+            .putString("myShelfFontColor", s.myShelfFontColor)
+            .putString("myShelfVisibleDeviceIds", s.myShelfVisibleDeviceIds)
+            .putInt("myShelfColumns", s.myShelfColumns)
+            .putString("myShelfSortMode", s.myShelfSortMode)
+            .putString("myShelfDisplayMode", s.myShelfDisplayMode)
+            .putString("myShelfSpecsVisible", s.myShelfSpecsVisible)
             .putBoolean("notifDrops", s.notifDrops)
             .putBoolean("notifDevices", s.notifDevices)
             .putBoolean("notifLeaks", s.notifLeaks)
