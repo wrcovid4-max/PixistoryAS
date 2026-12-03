@@ -29,7 +29,7 @@ import com.pixistory.util.AppLanguage
 import com.pixistory.util.formatDateTime
 
 @Composable
-fun SettingsScreen(vm: AppViewModel, onOpenShelfSettings: () -> Unit, onOpenAbout: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, onOpenAnimatedShelfSettings: () -> Unit, onOpenMyShelfSettings: () -> Unit, onOpenAbout: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val account by vm.account.collectAsStateWithLifecycle()
     val sync by vm.syncState.collectAsStateWithLifecycle()
@@ -85,7 +85,8 @@ fun SettingsScreen(vm: AppViewModel, onOpenShelfSettings: () -> Unit, onOpenAbou
                             PixiChip(selected = s.theme == k, onClick = { vm.updateSettings { it.copy(theme = k) } }, label = { Text(stringResource(label)) })
                         }
                     }
-                    OutlinedButton(onClick = onOpenShelfSettings, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.shelf_settings)) }
+                    OutlinedButton(onClick = onOpenAnimatedShelfSettings, modifier = Modifier.fillMaxWidth()) { Text("Animated Shelf") }
+                    OutlinedButton(onClick = onOpenMyShelfSettings, modifier = Modifier.fillMaxWidth()) { Text("My Shelf") }
                     Text(stringResource(R.string.set_currency), style = MaterialTheme.typography.labelLarge)
                     CurrencySwitcher(s.currency, { c -> vm.updateSettings { it.copy(currency = c) } })
                 }
