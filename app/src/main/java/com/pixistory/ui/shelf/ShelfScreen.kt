@@ -122,20 +122,62 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
             }
         }.getOrNull()
     }
-    DisposableEffect(settings.shelfMusicUri) {
+    // Shelf music is foreground-only. The composable can remain in composition while
+    // the Activity is backgrounded, so tie the player to the Activity lifecycle.
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(settings.shelfMusicUri, lifecycleOwner) {
         var player: MediaPlayer? = null
-        if (settings.shelfMusicUri.isNotBlank()) {
-            runCatching {
-                player = MediaPlayer().apply {
-                    setDataSource(context, Uri.parse(settings.shelfMusicUri))
-                    isLooping = true
-                    setOnPreparedListener { it.start() }
-                    setOnErrorListener { mp, _, _ -> mp.release(); true }
-                    prepareAsync()
-                }
+
+        fun stopAndReleasePlayer() {
+            val current = player
+            player = null
+            if (current != null) {
+                runCatching { current.setOnPreparedListener(null) }
+                runCatching { current.setOnErrorListener(null) }
+                runCatching { current.release() }
             }
         }
-        onDispose { runCatching { player?.stop() }; player?.release() }
+
+        fun startPlayerIfNeeded() {
+            if (settings.shelfMusicUri.isBlank() || player != null) return
+            runCatching {
+                val newPlayer = MediaPlayer()
+                player = newPlayer
+                newPlayer.setDataSource(context, Uri.parse(settings.shelfMusicUri))
+                newPlayer.isLooping = true
+                newPlayer.setOnPreparedListener { prepared ->
+                    if (player === prepared && lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
+                        runCatching { prepared.start() }
+                    } else {
+                        stopAndReleasePlayer()
+                    }
+                }
+                newPlayer.setOnErrorListener { failed, _, _ ->
+                    if (player === failed) stopAndReleasePlayer()
+                    true
+                }
+                newPlayer.prepareAsync()
+            }.onFailure {
+                stopAndReleasePlayer()
+            }
+        }
+
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_START -> startPlayerIfNeeded()
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> stopAndReleasePlayer()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
+            startPlayerIfNeeded()
+        }
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            stopAndReleasePlayer()
+        }
     }
     val pager = rememberPagerState(pageCount = { devices.size })
     var playing by remember { mutableStateOf(true) }
