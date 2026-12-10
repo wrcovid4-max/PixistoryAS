@@ -122,66 +122,12 @@ fun ShelfScreen(vm: AppViewModel, fold: FoldState, onOpenDevice: (String, Boolea
             }
         }.getOrNull()
     }
-    // Shelf music is foreground-only. The composable can remain in composition while
-    // the Activity is backgrounded, so tie the player to the Activity lifecycle.
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    DisposableEffect(settings.shelfMusicUri, lifecycleOwner) {
-        var player: MediaPlayer? = null
-
-        fun stopAndReleasePlayer() {
-            val current = player
-            player = null
-            if (current != null) {
-                runCatching { current.setOnPreparedListener(null) }
-                runCatching { current.setOnErrorListener(null) }
-                runCatching { current.release() }
-            }
-        }
-
-        fun startPlayerIfNeeded() {
-            if (settings.shelfMusicUri.isBlank() || player != null) return
-            runCatching {
-                val newPlayer = MediaPlayer()
-                player = newPlayer
-                newPlayer.setDataSource(context, Uri.parse(settings.shelfMusicUri))
-                newPlayer.isLooping = true
-                newPlayer.setOnPreparedListener { prepared ->
-                    if (player === prepared && lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
-                        runCatching { prepared.start() }
-                    } else {
-                        stopAndReleasePlayer()
-                    }
-                }
-                newPlayer.setOnErrorListener { failed, _, _ ->
-                    if (player === failed) stopAndReleasePlayer()
-                    true
-                }
-                newPlayer.prepareAsync()
-            }.onFailure {
-                stopAndReleasePlayer()
-            }
-        }
-
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            when (event) {
-                androidx.lifecycle.Lifecycle.Event.ON_START -> startPlayerIfNeeded()
-                androidx.lifecycle.Lifecycle.Event.ON_STOP -> stopAndReleasePlayer()
-                else -> Unit
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        if (lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
-            startPlayerIfNeeded()
-        }
-
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            stopAndReleasePlayer()
-        }
-    }
+    // My Shelf is drawn over this screen while this screen stays composed underneath, so the Animated Shelf's music
+    // is switched off whenever My Shelf is open (My Shelf plays its own).
+    var showMyShelf by remember { mutableStateOf(false) }
+    ShelfMusic(uri = settings.shelfMusicUri, enabled = !showMyShelf)
     val pager = rememberPagerState(pageCount = { devices.size })
     var playing by remember { mutableStateOf(true) }
-    var showMyShelf by remember { mutableStateOf(false) }
     BackHandler(enabled = showMyShelf) {
         showMyShelf = false
         scope.launch { pager.scrollToPage(0) }

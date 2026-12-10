@@ -69,18 +69,7 @@ fun MyShelfScreen(
         "plain" -> Color(0xFF262626)
         else -> Color(0xFF111F45)
     }
-    DisposableEffect(settings.myShelfMusicUri) {
-        var player: MediaPlayer? = null
-        if (settings.myShelfMusicUri.isNotBlank()) runCatching {
-            player = MediaPlayer().apply {
-                setDataSource(context, Uri.parse(settings.myShelfMusicUri))
-                isLooping = true
-                setOnPreparedListener { it.start() }
-                prepareAsync()
-            }
-        }
-        onDispose { runCatching { player?.stop() }; player?.release() }
-    }
+    ShelfMusic(uri = settings.myShelfMusicUri, enabled = true)
     val shelfDevices = remember(all, settings.myShelfSortMode) {
         if (settings.myShelfSortMode == "status") all.filter { it.statusEnum != DeviceStatus.WISHLIST } else owned
     }
