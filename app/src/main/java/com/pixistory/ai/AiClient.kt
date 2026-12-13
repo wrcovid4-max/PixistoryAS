@@ -63,9 +63,8 @@ class AiClient(private val settings: SettingsStore) {
 
     private fun geminiWithFallback(key: String, system: String, turns: List<AiTurn>): String {
         if (key.isBlank()) throw AiException("Gemini is not configured in this build")
-        // A model the user typed in themselves goes first; the old default is treated as "automatic".
-        // A model set in local.properties (GEMINI_MODEL) or in settings goes first; the old default is treated as "automatic".
-        val chosen = listOf(BuildConfig.GEMINI_MODEL, settings.current.geminiModel)
+                // Only the developer chooses the model (GEMINI_MODEL in local.properties); users cannot. Blank = try the free models in turn.
+        val chosen = listOf(BuildConfig.GEMINI_MODEL)
             .map { it.trim() }.firstOrNull { it.isNotBlank() && it != OLD_DEFAULT_MODEL }
         val candidates = (listOfNotNull(chosen, workingGeminiModel) + GEMINI_FREE_MODELS).distinct()
 
