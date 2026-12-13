@@ -18,10 +18,10 @@ data class AiTurn(val role: String, val text: String)
 class AiException(message: String, val code: Int = 0) : Exception(message)
 
 /**
- * Talks to Claude (Anthropic) or Gemini (Google).
+ * Talks to Gemini (Google).
  *
- * Keys are baked in from local.properties at build time (ANTHROPIC_API_KEY / GEMINI_API_KEY); there is no
- * key field in the app. A key is only ever sent to its own provider.
+ * The key is injected at build time from local.properties (untracked) or the GEMINI_API_KEY environment variable;
+ * there is no key field in the app and users cannot enter their own.
  *
  * Gemini models: the free tier moves quickly (the 2.5 models are being retired), so unless a model is
  * chosen explicitly Pixi tries the current free models in turn and remembers the one that works.
@@ -35,22 +35,15 @@ class AiClient(private val settings: SettingsStore) {
 
     @Volatile private var workingGeminiModel: String? = null
 
-    private fun anthropicKey() = settings.current.anthropicKey.trim().ifBlank { BuildConfig.ANTHROPIC_API_KEY.trim() }
-    private fun geminiKey() = settings.current.geminiKey.trim().ifBlank { BuildConfig.GEMINI_API_KEY.trim() }
+    private fun geminiKey() = BuildConfig.GEMINI_API_KEY.trim()
 
-    /** Claude is used when its key is set, otherwise Gemini. */
     val isConfigured: Boolean
-        get() = anthropicKey().isNotBlank() || geminiKey().isNotBlank()
+        get() = geminiKey().isNotBlank()
 
     suspend fun ask(system: String, turns: List<AiTurn>): String = withContext(Dispatchers.IO) {
         val clean = normalise(turns)
         if (clean.isEmpty()) throw AiException("Nothing to ask")
-        val claudeKey = anthropicKey()
-        if (claudeKey.isNotBlank()) {
-            anthropic(claudeKey, settings.current.anthropicModel.ifBlank { BuildConfig.ANTHROPIC_MODEL }, system, clean)
-        } else {
-            geminiWithFallback(geminiKey(), system, clean)
-        }
+        geminiWithFallback(geminiKey(), system, clean)
     }
 
     /** Providers need the first turn from the user and strictly alternating roles. */
@@ -68,35 +61,8 @@ class AiClient(private val settings: SettingsStore) {
         return out
     }
 
-    private fun anthropic(key: String, model: String, system: String, turns: List<AiTurn>): String {
-        val messages = JSONArray()
-        turns.forEach { messages.put(JSONObject().put("role", it.role).put("content", it.text)) }
-        val body = JSONObject()
-            .put("model", model)
-            .put("max_tokens", 1500)
-            .put("system", system)
-            .put("messages", messages)
-        val request = Request.Builder()
-            .url("https://api.anthropic.com/v1/messages")
-            .header("x-api-key", key.trim())
-            .header("anthropic-version", "2023-06-01")
-            .post(body.toString().toRequestBody(json))
-            .build()
-        http.newCall(request).execute().use { resp ->
-            val text = resp.body?.string().orEmpty()
-            if (!resp.isSuccessful) throw AiException(errorMessage(text, resp.code), resp.code)
-            val content = JSONObject(text).optJSONArray("content") ?: throw AiException("Empty reply")
-            val sb = StringBuilder()
-            for (i in 0 until content.length()) {
-                val block = content.getJSONObject(i)
-                if (block.optString("type") == "text") sb.append(block.optString("text"))
-            }
-            return sb.toString().trim().ifBlank { throw AiException("Empty reply") }
-        }
-    }
-
     private fun geminiWithFallback(key: String, system: String, turns: List<AiTurn>): String {
-        if (key.isBlank()) throw AiException("GEMINI_API_KEY is missing from local.properties")
+        if (key.isBlank()) throw AiException("Gemini is not configured in this build")
         // A model the user typed in themselves goes first; the old default is treated as "automatic".
         // A model set in local.properties (GEMINI_MODEL) or in settings goes first; the old default is treated as "automatic".
         val chosen = listOf(BuildConfig.GEMINI_MODEL, settings.current.geminiModel)

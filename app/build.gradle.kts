@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// AI keys live in local.properties (not committed): ANTHROPIC_API_KEY=... and/or GEMINI_API_KEY=...
+// The Gemini key lives in local.properties (not committed) or the GEMINI_API_KEY environment variable.
 val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
@@ -25,8 +25,6 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "2.0"
-        buildConfigField("String", "ANTHROPIC_API_KEY", "\"${secret("ANTHROPIC_API_KEY")}\"")
-        buildConfigField("String", "ANTHROPIC_MODEL", "\"${secret("ANTHROPIC_MODEL", "claude-sonnet-5-5")}\"")
         buildConfigField("String", "GEMINI_API_KEY", "\"${secret("GEMINI_API_KEY")}\"")
         buildConfigField("String", "NEWS_FEED_URL", "\"${secret("NEWS_FEED_URL", "https://raw.githubusercontent.com/wrcovid4-max/PixistoryAS/main/feed/news.json")}\"")
         buildConfigField("String", "GEMINI_MODEL", "\"${secret("GEMINI_MODEL", "")}\"")
