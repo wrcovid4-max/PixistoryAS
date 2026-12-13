@@ -12,6 +12,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
+/** The model is fixed by the developer, not chosen by users. */
+const val GEMINI_MODEL_NAME = "gemini-3.7-flash"
+const val AI_CREDIT = "AI experience by Gemini ($GEMINI_MODEL_NAME) by Google Inc."
+
 data class AiTurn(val role: String, val text: String)
 
 /** [code] is the HTTP status when the provider answered, 0 otherwise. */
@@ -63,10 +67,7 @@ class AiClient(private val settings: SettingsStore) {
 
     private fun geminiWithFallback(key: String, system: String, turns: List<AiTurn>): String {
         if (key.isBlank()) throw AiException("Gemini is not configured in this build")
-                // Only the developer chooses the model (GEMINI_MODEL in local.properties); users cannot. Blank = try the free models in turn.
-        val chosen = listOf(BuildConfig.GEMINI_MODEL)
-            .map { it.trim() }.firstOrNull { it.isNotBlank() && it != OLD_DEFAULT_MODEL }
-        val candidates = (listOfNotNull(chosen, workingGeminiModel) + GEMINI_FREE_MODELS).distinct()
+                val candidates = (listOfNotNull(workingGeminiModel) + GEMINI_FREE_MODELS).distinct()
 
         var last: AiException? = null
         for (model in candidates) {
@@ -142,7 +143,7 @@ class AiClient(private val settings: SettingsStore) {
 
         /** Free-tier Gemini models, newest first (Nov 2026). The last one is not on the deprecation list. */
         val GEMINI_FREE_MODELS = listOf(
-            "gemini-3.8-flash",
+            GEMINI_MODEL_NAME,
             "gemini-3.6-flash",
             "gemini-3.5-flash-lite",
             "gemini-3.1-flash-lite",

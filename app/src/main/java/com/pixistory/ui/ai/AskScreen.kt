@@ -58,6 +58,12 @@ fun AskScreen(vm: AppViewModel, fold: FoldState) {
                     color = c.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
+                Text(
+                    com.pixistory.ai.AI_CREDIT,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
+                )
                 if (chat.isEmpty()) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(stringResource(R.string.ask_intro), style = MaterialTheme.typography.bodyLarge)
