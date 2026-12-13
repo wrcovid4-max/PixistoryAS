@@ -14,7 +14,9 @@ import java.util.concurrent.TimeUnit
 
 /** The model is fixed by the developer, not chosen by users. */
 const val GEMINI_MODEL_NAME = "gemini-3.7-flash"
-const val AI_CREDIT = "AI experience by Gemini ($GEMINI_MODEL_NAME) by Google Inc."
+/** Name shown to users; the real API model id stays GEMINI_MODEL_NAME. */
+const val AI_MODEL_DISPLAY_NAME = "Gemini Hydrogen"
+const val AI_CREDIT = "AI experience by Gemini ($AI_MODEL_DISPLAY_NAME) by Google Inc."
 
 data class AiTurn(val role: String, val text: String)
 
